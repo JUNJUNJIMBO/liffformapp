@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -9,8 +9,15 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { CharacterGLCanvas } from '@/components/character3d/CharacterGLCanvas';
+import { IdleCharacter } from '@/components/IdleCharacter';
+import { useCharacterContext } from '@/context/CharacterContext';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { useI18n } from '@/i18n';
+import { resolveCharacter3DColors } from '@/lib/character3d/resolveColors';
+import type { Character3DBehavior } from '@/lib/character3d/types';
+import { DEFAULT_TOY_PALETTE } from '@/lib/character3d/types';
+import type { CharacterProfile } from '@/types/character';
 
 type Props = {
   size?: number;
@@ -18,97 +25,60 @@ type Props = {
   onPress?: () => void;
 };
 
-export type CharacterBehavior = 'patrol' | 'idle' | 'sit' | 'stretch' | 'calm';
+export type CharacterBehavior = Character3DBehavior;
 
-const characterSource = require('../../../assets/orbit/character.png');
-
-const CYCLE: CharacterBehavior[] = [
+const CYCLE: Character3DBehavior[] = [
   'patrol',
   'idle',
   'patrol',
-  'stretch',
+  'look',
   'patrol',
-  'sit',
   'idle',
+  'look',
   'patrol',
 ];
 
 /**
- * Calm lifestyle character that never freezes:
- * patrols left-right, fidgets, sits, and stretches.
- * When Reduce Motion is on: stay put — gentle breathe + blink only.
+ * Home room character — procedural 3D CG walk (expo-gl + three).
+ * Reduce Motion: stay put with calm breathe + blink only.
+ * Outfit / palette follow CharacterContext when a profile exists.
  */
 export function OrbitCharacter({ size = 188, patrolRange = 100, onPress }: Props) {
   const { t } = useI18n();
   const reduceMotion = useReduceMotion();
+  const { character } = useCharacterContext();
+  const colors = useMemo(() => resolveCharacter3DColors(character), [character]);
+
   const [x, setX] = useState(0);
-  const [y, setY] = useState(0);
-  const [bob, setBob] = useState(0);
   const [facing, setFacing] = useState<1 | -1>(1);
-  const [stretch, setStretch] = useState(1);
-  const [blink, setBlink] = useState(1);
-  const [behavior, setBehavior] = useState<CharacterBehavior>(reduceMotion ? 'calm' : 'patrol');
+  const [behavior, setBehavior] = useState<Character3DBehavior>(reduceMotion ? 'calm' : 'patrol');
+  const [tapPulse, setTapPulse] = useState(0);
+  const [glFailed, setGlFailed] = useState(false);
   const tapBounce = useSharedValue(0);
 
-  const behaviorRef = useRef<CharacterBehavior>('patrol');
+  const behaviorRef = useRef<Character3DBehavior>('patrol');
   const indexRef = useRef(0);
   const targetX = useRef(patrolRange);
-  const phase = useRef(0);
   const until = useRef(0);
-  const nextBlink = useRef(0);
   const raf = useRef<number | null>(null);
   const alive = useRef(true);
+  const tapUntil = useRef(0);
+  const tapStart = useRef(0);
+  const xRef = useRef(0);
 
   useEffect(() => {
     alive.current = true;
     let last = performance.now();
-    phase.current = 0;
-    nextBlink.current = last + 2200;
 
     if (reduceMotion) {
       behaviorRef.current = 'calm';
       setBehavior('calm');
       setX(0);
-      setY(0);
       setFacing(1);
-      setStretch(1);
-      setBob(0);
-      setBlink(1);
-      const xRef = { current: 0 };
-      let renderAccum = 0;
-
-      const tickCalm = (now: number) => {
-        if (!alive.current) return;
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        phase.current += dt;
-        renderAccum += dt;
-
-        // Occasional soft blink (opacity dip).
-        if (now >= nextBlink.current) {
-          nextBlink.current = now + 2800 + Math.random() * 2200;
-          setBlink(0.35);
-          setTimeout(() => {
-            if (alive.current) setBlink(1);
-          }, 120);
-        }
-
-        if (renderAccum >= 0.05) {
-          renderAccum = 0;
-          // Gentle breathe only — no walk / fidget / patrol.
-          const breath = 1 + Math.sin(phase.current * 1.35) * 0.018;
-          setStretch(breath);
-          setBob(Math.sin(phase.current * 1.35) * 1.2);
-          setX(xRef.current);
-        }
-
-        raf.current = requestAnimationFrame(tickCalm);
-      };
-
-      raf.current = requestAnimationFrame(tickCalm);
+      setTapPulse(0);
+      xRef.current = 0;
       return () => {
         alive.current = false;
-        if (raf.current != null) cancelAnimationFrame(raf.current);
       };
     }
 
@@ -117,78 +87,72 @@ export function OrbitCharacter({ size = 188, patrolRange = 100, onPress }: Props
     targetX.current = patrolRange;
     setFacing(1);
     setBehavior('patrol');
-    setBlink(1);
 
     const pickNext = (now: number) => {
+      if (now < tapUntil.current) return;
       indexRef.current = (indexRef.current + 1) % CYCLE.length;
       const next = CYCLE[indexRef.current];
       behaviorRef.current = next;
       setBehavior(next);
-      phase.current = 0;
 
       if (next === 'patrol') {
         until.current = now + 5200 + Math.random() * 1200;
         targetX.current = Math.random() > 0.5 ? patrolRange : -patrolRange;
         setFacing(targetX.current > 0 ? 1 : -1);
-        setStretch(1);
-        setY(0);
         return;
       }
-      if (next === 'idle') {
-        until.current = now + 2800 + Math.random() * 800;
-        targetX.current = 0;
-        setStretch(1);
-        setY(0);
+      if (next === 'look') {
+        until.current = now + 2600 + Math.random() * 600;
+        targetX.current = xRef.current;
         return;
       }
-      if (next === 'sit') {
-        until.current = now + 3600 + Math.random() * 700;
-        targetX.current = 0;
-        setStretch(0.94);
-        setY(12);
-        return;
-      }
-      until.current = now + 2200;
-      targetX.current = 0;
-      setStretch(1.08);
-      setY(-8);
+      until.current = now + 2800 + Math.random() * 800;
+      targetX.current = xRef.current;
     };
 
     let renderAccum = 0;
-    const xRef = { current: 0 };
 
     const tick = (now: number) => {
       if (!alive.current) return;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      phase.current += dt;
       renderAccum += dt;
 
-      const b = behaviorRef.current;
-      if (now >= until.current) {
-        if (b === 'stretch') setStretch(1);
-        pickNext(now);
+      if (now < tapUntil.current) {
+        behaviorRef.current = 'react';
+        const span = Math.max(0.001, tapUntil.current - tapStart.current);
+        const pulse = 1 - (tapUntil.current - now) / span;
+        if (renderAccum >= 0.05) {
+          renderAccum = 0;
+          setBehavior('react');
+          setTapPulse(Math.min(1, Math.max(0, pulse)));
+          setX(xRef.current);
+        }
+        raf.current = requestAnimationFrame(tick);
+        return;
       }
 
-      const speed = b === 'patrol' ? 70 : 40;
+      if (behaviorRef.current === 'react') {
+        behaviorRef.current = 'patrol';
+        setBehavior('patrol');
+        setTapPulse(0);
+        until.current = now + 4000;
+      }
+
+      if (now >= until.current) pickNext(now);
+
+      const speed = behaviorRef.current === 'patrol' ? 70 : 40;
       const next = xRef.current + (targetX.current - xRef.current) * Math.min(1, speed * dt * 0.1);
       xRef.current = next;
-      if (b === 'patrol' && Math.abs(targetX.current - next) < 2.5) {
+      if (behaviorRef.current === 'patrol' && Math.abs(targetX.current - next) < 2.5) {
         targetX.current = targetX.current > 0 ? -patrolRange : patrolRange;
         setFacing(targetX.current > 0 ? 1 : -1);
       }
 
-      // ~20fps UI updates keep motion smooth enough without flooding React.
       if (renderAccum >= 0.05) {
         renderAccum = 0;
         setX(xRef.current);
-        if (b === 'patrol') setBob(Math.sin(phase.current * 8.5) * 5.5);
-        else if (b === 'idle') setBob(Math.sin(phase.current * 2.2) * 2.4);
-        else if (b === 'sit') setBob(Math.sin(phase.current * 1.6) * 1.4);
-        else {
-          setBob(Math.sin(phase.current * 3) * 1.2);
-          setStretch(1.04 + Math.sin(phase.current * 4) * 0.04);
-        }
+        setBehavior(behaviorRef.current);
       }
 
       raf.current = requestAnimationFrame(tick);
@@ -207,13 +171,43 @@ export function OrbitCharacter({ size = 188, patrolRange = 100, onPress }: Props
 
   const handlePress = () => {
     if (!reduceMotion) {
+      tapStart.current = performance.now();
+      tapUntil.current = tapStart.current + 900;
+      behaviorRef.current = 'react';
+      setBehavior('react');
+      setTapPulse(0);
       tapBounce.value = withSequence(
-        withSpring(-12, { damping: 8, stiffness: 190 }),
+        withSpring(-10, { damping: 8, stiffness: 190 }),
         withTiming(0, { duration: 280, easing: Easing.out(Easing.quad) }),
       );
     }
     onPress?.();
   };
+
+  const canvasW = Math.round(size * 1.55);
+  const canvasH = Math.round(size * 1.15);
+
+  const fallbackProfile: CharacterProfile = character ?? {
+    id: 'default-toy',
+    name: 'Mii-ne',
+    faceUri: '',
+    generationMode: 'stylize',
+    palette: DEFAULT_TOY_PALETTE,
+    createdAt: new Date(0).toISOString(),
+    equippedOutfitId: 'outfit-hoodie',
+    equippedAccessoryId: 'acc-headphones',
+  };
+
+  const poseFor2d =
+    reduceMotion || behavior === 'calm'
+      ? 'idle'
+      : behavior === 'patrol'
+        ? 'walk'
+        : behavior === 'react'
+          ? 'happy'
+          : behavior === 'look'
+            ? 'look'
+            : 'idle';
 
   return (
     <Pressable
@@ -224,41 +218,39 @@ export function OrbitCharacter({ size = 188, patrolRange = 100, onPress }: Props
       testID={`character-${behavior}`}
       style={{ alignItems: 'center' }}
     >
-      <View
-        accessible={false}
-        importantForAccessibility="no"
-        style={{
-          width: size * 0.42,
-          height: 14,
-          borderRadius: 999,
-          backgroundColor: 'rgba(41,43,41,0.22)',
-          marginBottom: -8,
-          opacity: reduceMotion ? 0.55 : 1,
-          transform: [{ translateX: x }, { scaleX: 0.9 }],
-        }}
-      />
       <Animated.View style={tapStyle}>
-        <View
-          style={{
-            width: size,
-            height: size,
-            opacity: blink,
-            transform: [
-              { translateX: x },
-              { translateY: y + bob },
-              { scaleX: facing },
-              { scaleY: stretch },
-            ],
-          }}
-        >
-          <Image
-            source={characterSource}
-            style={{ width: size, height: size }}
-            resizeMode="contain"
-            accessibilityIgnoresInvertColors
-          />
-        </View>
+        {glFailed ? (
+          <View style={{ transform: [{ translateX: x }] }}>
+            <IdleCharacter
+              character={fallbackProfile}
+              size={size}
+              facing={facing > 0 ? 'right' : 'left'}
+              pose={poseFor2d}
+            />
+          </View>
+        ) : (
+          <View style={{ width: canvasW, height: canvasH }}>
+            <CharacterGLCanvas
+              width={canvasW}
+              height={canvasH}
+              colors={colors}
+              behavior={behavior}
+              x={x}
+              facing={facing}
+              reduceMotion={reduceMotion}
+              tapPulse={tapPulse}
+              style={styles.canvas}
+              onError={() => setGlFailed(true)}
+            />
+          </View>
+        )}
       </Animated.View>
     </Pressable>
   );
 }
+
+const styles = StyleSheet.create({
+  canvas: {
+    backgroundColor: 'transparent',
+  },
+});

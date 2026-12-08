@@ -14,6 +14,7 @@ npx expo start
 ```
 
 - `w` … Web（UI 確認）
+- Home の 3D 歩行は **Expo Go で確認可**（手続き型メッシュ）。GLTF 化や共有シートは開発ビルド寄り → [docs/CHARACTER_3D.md](./docs/CHARACTER_3D.md) · [docs/SHARE.md](./docs/SHARE.md)
 - 共有シートの実機確認は **開発ビルド必須**（Expo Go 不可）→ [docs/SHARE.md](./docs/SHARE.md)
 
 ```bash
@@ -29,7 +30,7 @@ npx expo run:ios    # または run:android
 
 | Tab | 内容 |
 | --- | --- |
-| **Home** | 部屋・キャラ常時モーション、Steps / Missions、吹き出し tip、ケア／貯金箱 |
+| **Home** | 部屋・**3D歩行キャラ**（expo-gl）、Steps / Missions、吹き出し tip、ケア／貯金箱 |
 | **Library** | あとで見る・ダイジェスト・買い物リスト |
 | **Plans** | カレンダー、メモ vault、周期・サブスク・カード、生活／ソーシャルスタブ |
 | **Shop** | ウィッシュリスト（値下がりモック）、着せ替え・部屋への導線 |
