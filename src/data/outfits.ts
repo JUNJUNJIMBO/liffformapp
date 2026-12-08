@@ -50,6 +50,22 @@ export const WARDROBE: WardrobeItem[] = [
     emoji: '🏃',
   },
   {
+    id: 'outfit-star',
+    name: 'スタージャケット',
+    slot: 'outfit',
+    accent: '#171717',
+    fill: '#525252',
+    emoji: '✨',
+  },
+  {
+    id: 'outfit-midnight',
+    name: 'ミッドナイト',
+    slot: 'outfit',
+    accent: '#0A0A0A',
+    fill: '#404040',
+    emoji: '🌙',
+  },
+  {
     id: 'acc-cap',
     name: 'キャップ',
     slot: 'accessory',
@@ -80,6 +96,22 @@ export const WARDROBE: WardrobeItem[] = [
     accent: '#171717',
     fill: '#525252',
     emoji: '🎧',
+  },
+  {
+    id: 'acc-watch',
+    name: 'ウォッチ',
+    slot: 'accessory',
+    accent: '#262626',
+    fill: '#A3A3A3',
+    emoji: '⌚',
+  },
+  {
+    id: 'acc-badge',
+    name: '継続バッジ',
+    slot: 'accessory',
+    accent: '#404040',
+    fill: '#E5E5E5',
+    emoji: '🏅',
   },
 ];
 

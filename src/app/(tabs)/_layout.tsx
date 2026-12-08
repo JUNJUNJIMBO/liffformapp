@@ -51,6 +51,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="journal"
+        options={{
+          title: '記録',
+          tabBarIcon: () => null,
+          tabBarLabel: ({ focused }) => <TabLabel label="記録" focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
         name="saves"
         options={{
           title: '保存',

@@ -32,6 +32,7 @@ type ProgressContextValue = {
   missions: MissionView[];
   completedTodoCount: number;
   isUnlocked: (itemId: string) => boolean;
+  unlockItem: (itemId: string) => void;
   addTodo: (title: string) => void;
   toggleTodo: (id: string) => void;
   removeTodo: (id: string) => void;
@@ -203,6 +204,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [state.unlockedItemIds],
   );
 
+  const unlockItem = useCallback((itemId: string) => {
+    if (!itemId) return;
+    setState((prev) => {
+      if (prev.unlockedItemIds.includes(itemId)) return prev;
+      return {
+        ...prev,
+        unlockedItemIds: [...prev.unlockedItemIds, itemId],
+      };
+    });
+  }, []);
+
   const missions: MissionView[] = useMemo(
     () =>
       MISSIONS.map((m) => {
@@ -230,6 +242,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       missions,
       completedTodoCount: completedCount(state.todos),
       isUnlocked,
+      unlockItem,
       addTodo,
       toggleTodo,
       removeTodo,
@@ -246,6 +259,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       stepsSource,
       missions,
       isUnlocked,
+      unlockItem,
       addTodo,
       toggleTodo,
       removeTodo,
