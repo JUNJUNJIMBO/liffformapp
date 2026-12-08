@@ -1,11 +1,13 @@
+import type { MessageKey } from '@/i18n/locales/ja';
+
 export type StreakKind = 'login' | 'todo';
 
 export type StreakMilestone = {
   id: string;
   kind: StreakKind;
   days: number;
-  title: string;
-  description: string;
+  titleKey: MessageKey;
+  descriptionKey: MessageKey;
   rewardItemId: string;
 };
 
@@ -21,3 +23,5 @@ export type StreakState = {
   bestLoginStreak: number;
   bestTodoStreak: number;
 };
+
+export type StreakClaimError = 'not_found' | 'already_claimed' | 'not_complete';

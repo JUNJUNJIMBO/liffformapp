@@ -1,9 +1,11 @@
+import type { MessageKey } from '@/i18n/locales/ja';
 import type { MoodId } from '@/types/diary';
 import type { VitalityBand } from '@/types/vitality';
 
 export type CharacterTip = {
   id: string;
-  text: string;
+  key: MessageKey;
+  vars?: Record<string, string | number>;
 };
 
 type TipInput = {
@@ -22,62 +24,65 @@ export function buildCharacterTips(input: TipInput): CharacterTip[] {
   if (input.unfinishedTodos > 0) {
     tips.push({
       id: 'todo-pending',
-      text: `未完了の ToDo が ${input.unfinishedTodos} 件あるよ。1つだけ片づける？`,
+      key: 'tips.todoPending',
+      vars: { count: input.unfinishedTodos },
     });
   } else {
     tips.push({
       id: 'todo-clear',
-      text: '今日の ToDo はスッキリ。新しいことを1つ書いてみてもいいね。',
+      key: 'tips.todoClear',
     });
   }
 
   if (input.lowActivity) {
     tips.push({
       id: 'steps',
-      text: '今日はまだ歩数が少なめ。短いお散歩でも元気が戻るよ。',
+      key: 'tips.steps',
     });
   }
 
   if (input.loginStreak >= 2) {
     tips.push({
       id: 'login-streak',
-      text: `ログイン ${input.loginStreak} 日連続！このまま続けるとボーナスがあるよ。`,
+      key: 'tips.loginStreak',
+      vars: { days: input.loginStreak },
     });
   } else {
     tips.push({
       id: 'login-start',
-      text: '毎日会いに来てくれると、ストリークが伸びていくよ。',
+      key: 'tips.loginStart',
     });
   }
 
   if (input.todoStreak >= 2) {
     tips.push({
       id: 'todo-streak',
-      text: `ToDo 連続 ${input.todoStreak} 日。継続バッジまであともう少し！`,
+      key: 'tips.todoStreak',
+      vars: { days: input.todoStreak },
     });
   }
 
   if (input.todayMood === 'tired' || input.todayMood === 'low') {
     tips.push({
       id: 'mood-care',
-      text: '今日は無理しない日でも大丈夫。記録してくれてありがとう。',
+      key: 'tips.moodCare',
     });
   } else if (input.todayMood === 'great' || input.todayMood === 'good') {
     tips.push({
       id: 'mood-good',
-      text: '調子よさそう！その気分、来週のまとめでも報告するね。',
+      key: 'tips.moodGood',
     });
   } else if (!input.todayMood) {
     tips.push({
       id: 'mood-ask',
-      text: 'いまの気分、1タップで教えてくれる？週次レポートに使うよ。',
+      key: 'tips.moodAsk',
     });
   }
 
   if (input.vitalityBand === 'tired') {
     tips.push({
       id: 'vitality-tired',
-      text: 'ちょっとお疲れ気味。夜更かしを減らすと元気が出やすいよ。',
+      key: 'tips.vitalityTired',
     });
   }
 

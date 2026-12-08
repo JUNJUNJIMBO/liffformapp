@@ -10,11 +10,14 @@ import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useCharacterContext } from '@/context/CharacterContext';
+import { useDiary } from '@/context/DiaryContext';
 import { useProgress } from '@/context/ProgressContext';
 import { useSaves } from '@/context/SavesContext';
+import { useStreak } from '@/context/StreakContext';
 import { useVitality } from '@/context/VitalityContext';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
+import { moodLabelKey } from '@/lib/diary';
 
 function greetingKey(hour: number) {
   if (hour < 5) return 'home.greetingNight' as const;
@@ -29,6 +32,8 @@ export default function HomeScreen() {
   const { vitality } = useVitality();
   const { todos, stepsToday, toggleTodo } = useProgress();
   const { items: saves } = useSaves();
+  const { loginStreak, todoStreak } = useStreak();
+  const { todayEntry } = useDiary();
   const { theme, themeId, cycleTheme, setThemeId, themes } = useTheme();
   const { t, locale, toggleLocale } = useI18n();
 
@@ -114,6 +119,39 @@ export default function HomeScreen() {
                 speech={t('home.speech')}
                 onPressCharacter={() => router.push('/dress-up')}
               />
+
+              <Card>
+                <Pressable
+                  onPress={() => router.push('/journal')}
+                  style={{ gap: theme.spacing.sm }}
+                >
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <ThemedText typo="title">{t('home.streakTitle')}</ThemedText>
+                    <ThemedText typo="caption" color="link">
+                      {t('nav.journal')}
+                    </ThemedText>
+                  </View>
+                  <View style={{ flexDirection: 'row', gap: theme.spacing.md }}>
+                    <ThemedText typo="body" color="secondary">
+                      {t('home.streakLogin', { days: loginStreak })}
+                    </ThemedText>
+                    <ThemedText typo="body" color="secondary">
+                      {t('home.streakTodo', { days: todoStreak })}
+                    </ThemedText>
+                  </View>
+                  <ThemedText typo="caption" color={todayEntry ? 'ink' : 'link'}>
+                    {todayEntry
+                      ? t('home.moodLogged', { mood: t(moodLabelKey(todayEntry.mood)) })
+                      : t('home.moodPrompt')}
+                  </ThemedText>
+                </Pressable>
+              </Card>
 
               <Card>
                 <Pressable onPress={() => router.push('/todos')} style={{ gap: theme.spacing.sm }}>

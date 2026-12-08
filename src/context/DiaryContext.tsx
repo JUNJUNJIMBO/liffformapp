@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 
-import { entryForDay, weeklyReport } from '@/lib/diary';
+import { entryForDay, weeklyReportData, type WeeklyReportData } from '@/lib/diary';
 import { loadDiary, saveDiary } from '@/lib/diary-storage';
 import { todayKey } from '@/lib/progress-storage';
 import type { DiaryEntry, MoodId } from '@/types/diary';
@@ -17,7 +17,7 @@ type DiaryContextValue = {
   ready: boolean;
   entries: DiaryEntry[];
   todayEntry: DiaryEntry | null;
-  weekReport: string;
+  weekReport: WeeklyReportData;
   setTodayMood: (mood: MoodId, note?: string) => void;
 };
 
@@ -81,7 +81,7 @@ export function DiaryProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const todayEntry = useMemo(() => entryForDay(entries, todayKey()) ?? null, [entries]);
-  const weekReport = useMemo(() => weeklyReport(entries), [entries]);
+  const weekReport = useMemo(() => weeklyReportData(entries), [entries]);
 
   const value = useMemo(
     () => ({

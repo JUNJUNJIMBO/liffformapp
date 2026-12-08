@@ -20,7 +20,7 @@ import {
   withTodoDay,
 } from '@/lib/streak';
 import { loadStreak, saveStreak } from '@/lib/streak-storage';
-import type { StreakMilestone, StreakState } from '@/types/streak';
+import type { StreakClaimError, StreakMilestone, StreakState } from '@/types/streak';
 
 type MilestoneView = StreakMilestone & {
   progress: number;
@@ -39,7 +39,11 @@ type StreakContextValue = {
   todoDoneToday: boolean;
   milestones: MilestoneView[];
   checkInLogin: () => void;
-  claimMilestone: (id: string) => { ok: boolean; rewardName?: string; error?: string };
+  claimMilestone: (id: string) => {
+    ok: boolean;
+    rewardName?: string;
+    error?: StreakClaimError;
+  };
   /** Demo: set login streak length ending today. */
   demoSetLoginStreak: (days: number) => void;
   demoSetTodoStreak: (days: number) => void;
@@ -91,15 +95,15 @@ export function StreakProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const claimMilestone = useCallback(
-    (id: string): { ok: boolean; rewardName?: string; error?: string } => {
+    (id: string): { ok: boolean; rewardName?: string; error?: StreakClaimError } => {
       const milestone = getMilestoneById(id);
-      if (!milestone) return { ok: false, error: '見つかりません' };
+      if (!milestone) return { ok: false, error: 'not_found' };
       const streak = milestone.kind === 'login' ? state.loginStreak : state.todoStreak;
       if (state.claimedMilestoneIds.includes(id)) {
-        return { ok: false, error: 'すでに受け取り済みです' };
+        return { ok: false, error: 'already_claimed' };
       }
       if (streak < milestone.days) {
-        return { ok: false, error: 'まだ達成していません' };
+        return { ok: false, error: 'not_complete' };
       }
       const reward = getWardrobeItem(milestone.rewardItemId);
       setState((prev) => ({
