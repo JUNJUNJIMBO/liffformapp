@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { seedDiaryWeek } from '@/lib/diary-seed';
 import type { DiaryEntry, DiaryState } from '@/types/diary';
 
 const KEY = '@liffform/diary_v1';
@@ -19,10 +20,20 @@ function normalize(raw: Partial<DiaryState> | null): DiaryState {
 export async function loadDiary(): Promise<DiaryState> {
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    if (!raw) return { entries: [] };
-    return normalize(JSON.parse(raw) as Partial<DiaryState>);
+    if (!raw) {
+      const seeded: DiaryState = { entries: seedDiaryWeek() };
+      await AsyncStorage.setItem(KEY, JSON.stringify(seeded));
+      return seeded;
+    }
+    const normalized = normalize(JSON.parse(raw) as Partial<DiaryState>);
+    if (normalized.entries.length === 0) {
+      const seeded: DiaryState = { entries: seedDiaryWeek() };
+      await AsyncStorage.setItem(KEY, JSON.stringify(seeded));
+      return seeded;
+    }
+    return normalized;
   } catch {
-    return { entries: [] };
+    return { entries: seedDiaryWeek() };
   }
 }
 

@@ -45,10 +45,10 @@ export default function TabsLayout() {
         name="me"
         options={{ title: t('nav.me'), tabBarLabel: t('nav.me'), tabBarIcon: () => <View /> }}
       />
-      {/* Legacy routes kept reachable, hidden from nav */}
-      <Tabs.Screen name="todos" options={{ href: null }} />
-      <Tabs.Screen name="journal" options={{ href: null }} />
-      <Tabs.Screen name="saves" options={{ href: null }} />
+      {/* Reachable via deep link / Me; custom BottomNavigation only shows ICONS keys */}
+      <Tabs.Screen name="todos" options={{ href: null, title: t('nav.todos') }} />
+      <Tabs.Screen name="journal" options={{ title: t('nav.journal') }} />
+      <Tabs.Screen name="saves" options={{ href: null, title: t('nav.saves') }} />
     </Tabs>
   );
 }

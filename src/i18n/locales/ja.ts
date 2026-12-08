@@ -209,6 +209,7 @@ export const ja = {
 
   'journal.title': '記録',
   'journal.subtitle': '気分とストリーク',
+  'journal.open': '記録（Journal）を開く',
   'journal.moodTitle': 'きょうの気分',
   'journal.notePlaceholder': 'ひとこと（任意）',
   'journal.saveNote': 'ひとことを保存',
@@ -273,6 +274,16 @@ export const ja = {
   'tips.moodGood': '調子よさそう！',
   'tips.moodAsk': 'いまの気分、教えてくれる？',
   'tips.vitalityTired': 'ちょっとお疲れ気味かも。',
+
+  'insights.title': '週末インサイト',
+  'insights.subtitle': '気分と歩数のローカル記録から、静かに傾向を見ています',
+  'insights.walkedBetter': '歩いた日のほうが、気分がよさそう。',
+  'insights.restBetter': 'ゆっくりした日のほうが、気分が安定してそう。',
+  'insights.mixed': '歩数と気分の関係は、今週はまちまちだよ。',
+  'insights.needMore': 'もう少し記録がそろうと、傾向が見えてくるよ。',
+  'insights.detail': '歩いた日（{threshold}+歩）平均 {walked} · それ以外 {rest}',
+  'insights.weekStrip': '今週の気分 × 歩数',
+  'insights.legend': '歩いた日 {walked} · 控えめな日 {rest}',
 } as const;
 
 export type MessageKey = keyof typeof ja;

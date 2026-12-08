@@ -211,6 +211,7 @@ export const en: Messages = {
 
   'journal.title': 'Journal',
   'journal.subtitle': 'Mood and streaks',
+  'journal.open': 'Open Journal',
   'journal.moodTitle': "Today’s mood",
   'journal.notePlaceholder': 'A short note (optional)',
   'journal.saveNote': 'Save note',
@@ -275,4 +276,14 @@ export const en: Messages = {
   'tips.moodGood': 'You seem upbeat!',
   'tips.moodAsk': 'How are you feeling?',
   'tips.vitalityTired': 'Feeling a bit worn down.',
+
+  'insights.title': 'Weekend insight',
+  'insights.subtitle': 'A gentle read of mood vs steps from data on this device',
+  'insights.walkedBetter': 'Walked days seem to feel better.',
+  'insights.restBetter': 'Softer, rest-heavier days look steadier.',
+  'insights.mixed': 'Mood and steps look mixed this week.',
+  'insights.needMore': 'A few more logs and a pattern may show up.',
+  'insights.detail': 'Walked days ({threshold}+ steps) avg {walked} · other days {rest}',
+  'insights.weekStrip': 'This week · mood × steps',
+  'insights.legend': 'Walked {walked} · quieter {rest}',
 };

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MoodInsightsCard } from '@/components/journal/MoodInsightsCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
@@ -315,6 +316,8 @@ export default function JournalScreen() {
               </View>
             </View>
           </View>
+
+          <MoodInsightsCard />
 
           <Card>
             <View style={{ gap: theme.spacing.sm }}>

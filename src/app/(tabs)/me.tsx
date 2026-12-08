@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 
 import { CareLogCard } from '@/components/home/CareLogCard';
 import { PiggyBankCard } from '@/components/home/PiggyBankCard';
+import { MoodInsightsCard } from '@/components/journal/MoodInsightsCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
@@ -33,6 +34,7 @@ export default function MeScreen() {
 
           <CareLogCard />
           <PiggyBankCard />
+          <MoodInsightsCard compact />
 
           <Card>
             <View style={{ gap: theme.spacing.sm }}>
@@ -69,6 +71,10 @@ export default function MeScreen() {
             </View>
           </Card>
 
+          <Button
+            label={t('journal.open')}
+            onPress={() => router.push('/(tabs)/journal')}
+          />
           <Button label={t('home.dressUp')} onPress={() => router.push('/dress-up')} />
         </ScrollView>
       </SafeAreaView>
