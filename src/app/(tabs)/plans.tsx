@@ -1,10 +1,10 @@
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Card } from '@/components/ui/Card';
+import { RecurringSection } from '@/components/plans/RecurringSection';
+import { VaultNotesSection } from '@/components/plans/VaultNotesSection';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
-import { DUMMY_TODOS } from '@/data/home-dummy';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
 
@@ -19,8 +19,9 @@ export default function PlansScreen() {
           contentContainerStyle={{
             padding: theme.spacing.lg,
             paddingBottom: theme.spacing.xxl + 72,
-            gap: theme.spacing.md,
+            gap: theme.spacing.lg,
           }}
+          keyboardShouldPersistTaps="handled"
         >
           <View style={{ gap: 4 }}>
             <ThemedText typo="greeting">{t('plans.title')}</ThemedText>
@@ -28,14 +29,9 @@ export default function PlansScreen() {
               {t('plans.subtitle')}
             </ThemedText>
           </View>
-          {DUMMY_TODOS.map((todo) => (
-            <Card key={todo.id}>
-              <ThemedText typo="title">{todo.title}</ThemedText>
-              <ThemedText typo="caption" color="secondary">
-                {todo.done ? t('journal.complete') : t('todos.placeholder')}
-              </ThemedText>
-            </Card>
-          ))}
+
+          <VaultNotesSection />
+          <RecurringSection />
         </ScrollView>
       </SafeAreaView>
     </PatternBackdrop>
