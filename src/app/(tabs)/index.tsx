@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CareLogCard } from '@/components/home/CareLogCard';
 import { CharacterRoom } from '@/components/home/CharacterRoom';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { MoodCard, type HomeMood } from '@/components/home/MoodCard';
+import { PiggyBankCard } from '@/components/home/PiggyBankCard';
 import { SavedContentSection } from '@/components/home/SavedContentSection';
 import { TodoCard } from '@/components/home/TodoCard';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
+import { useCareLog } from '@/context/CareLogContext';
 import { useDiary } from '@/context/DiaryContext';
 import { useLibrary } from '@/context/LibraryContext';
 import { useStreak } from '@/context/StreakContext';
@@ -45,10 +48,12 @@ export default function HomeScreen() {
   const { todayEntry } = useDiary();
   const { dueTomorrow, dueToday } = useSubscriptions();
   const { digest, unread } = useLibrary();
+  const { meals, mealGoal, water, waterGoal, feedMeal, feedWater } = useCareLog();
   const [todos, setTodos] = useState<HomeTodo[]>(DUMMY_TODOS);
   const [mood, setMood] = useState<HomeMood>('great');
   const [tappedUntil, setTappedUntil] = useState(0);
   const [tipIndex, setTipIndex] = useState(0);
+  const [feedSpeech, setFeedSpeech] = useState<'meal' | 'water' | null>(null);
 
   const hour = useMemo(() => new Date().getHours(), []);
   const unfinished = todos.filter((x) => !x.done).length;
@@ -106,7 +111,15 @@ export default function HomeScreen() {
     return () => clearTimeout(id);
   }, [tappedUntil]);
 
+  useEffect(() => {
+    if (!feedSpeech) return;
+    const id = setTimeout(() => setFeedSpeech(null), 3200);
+    return () => clearTimeout(id);
+  }, [feedSpeech]);
+
   const speech = useMemo(() => {
+    if (feedSpeech === 'meal') return t('care.speechMeal');
+    if (feedSpeech === 'water') return t('care.speechWater');
     if (tappedUntil) return t('home.speech.tap');
     const tip = tips[tipIndex % Math.max(tips.length, 1)];
     if (tip) return t(tip.key, tip.vars);
@@ -114,11 +127,23 @@ export default function HomeScreen() {
     if (mood === 'great' || mood === 'good') return t('home.speech.happy');
     if (hour >= 6 && hour < 17) return t('home.speech.weather');
     return t('home.speech.default');
-  }, [hour, mood, t, tappedUntil, tipIndex, tips]);
+  }, [feedSpeech, hour, mood, t, tappedUntil, tipIndex, tips]);
 
   const toggleTodo = (id: string) => {
     setTodos((prev) => prev.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo)));
     setTappedUntil(Date.now() + 3500);
+  };
+
+  const onFeedMeal = () => {
+    feedMeal();
+    setFeedSpeech('meal');
+    setTappedUntil(Date.now() + 3200);
+  };
+
+  const onFeedWater = () => {
+    feedWater();
+    setFeedSpeech('water');
+    setTappedUntil(Date.now() + 3200);
   };
 
   return (
@@ -144,9 +169,17 @@ export default function HomeScreen() {
             stepGoal={DUMMY_STEP_GOAL}
             missionsDone={DUMMY_MISSIONS_DONE}
             missionsTotal={DUMMY_MISSIONS_TOTAL}
+            meals={meals}
+            mealGoal={mealGoal}
+            water={water}
+            waterGoal={waterGoal}
             onTapCharacter={() => setTappedUntil(Date.now() + 3500)}
+            onFeedMeal={onFeedMeal}
+            onFeedWater={onFeedWater}
           />
 
+          <CareLogCard />
+          <PiggyBankCard compact />
           <UnreadDigestCard />
 
           <SavedContentSection items={DUMMY_SAVED} />

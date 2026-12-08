@@ -5,6 +5,7 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { CareLogProvider } from '@/context/CareLogContext';
 import { CharacterProvider } from '@/context/CharacterContext';
 import { DiaryProvider } from '@/context/DiaryContext';
 import { LibraryProvider } from '@/context/LibraryContext';
@@ -13,6 +14,7 @@ import { ProgressProvider } from '@/context/ProgressContext';
 import { RecurringProvider } from '@/context/RecurringContext';
 import { RoomDecorProvider } from '@/context/RoomDecorContext';
 import { SavesProvider } from '@/context/SavesContext';
+import { SavingsProvider } from '@/context/SavingsContext';
 import { StreakProvider } from '@/context/StreakContext';
 import { SubscriptionProvider } from '@/context/SubscriptionContext';
 import { VaultProvider } from '@/context/VaultContext';
@@ -99,7 +101,11 @@ export default function RootLayout() {
                                 <RecurringProvider>
                                   <SubscriptionProvider>
                                     <LoyaltyProvider>
-                                      <RootNavigation />
+                                      <CareLogProvider>
+                                        <SavingsProvider>
+                                          <RootNavigation />
+                                        </SavingsProvider>
+                                      </CareLogProvider>
                                     </LoyaltyProvider>
                                   </SubscriptionProvider>
                                 </RecurringProvider>

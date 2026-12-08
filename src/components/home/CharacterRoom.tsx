@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ImageBackground, Pressable, View } from 'react-native';
-import { Shirt, Armchair } from 'lucide-react-native';
+import { Shirt, Armchair, Droplets, Utensils } from 'lucide-react-native';
 import { router } from 'expo-router';
 
 import { ActivityCard } from '@/components/home/ActivityCard';
@@ -10,6 +10,7 @@ import { RoomFurnitureLayer } from '@/components/home/RoomFurnitureLayer';
 import { useRoomDecor } from '@/context/RoomDecorContext';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
+import { ThemedText } from '@/components/ui/ThemedText';
 
 const roomSource = require('../../../assets/orbit/room-bg.jpg');
 
@@ -19,7 +20,13 @@ type Props = {
   stepGoal: number;
   missionsDone: number;
   missionsTotal: number;
+  meals: number;
+  mealGoal: number;
+  water: number;
+  waterGoal: number;
   onTapCharacter?: () => void;
+  onFeedMeal?: () => void;
+  onFeedWater?: () => void;
 };
 
 export function CharacterRoom({
@@ -28,7 +35,13 @@ export function CharacterRoom({
   stepGoal,
   missionsDone,
   missionsTotal,
+  meals,
+  mealGoal,
+  water,
+  waterGoal,
   onTapCharacter,
+  onFeedMeal,
+  onFeedWater,
 }: Props) {
   const { theme } = useTheme();
   const { t } = useI18n();
@@ -86,7 +99,31 @@ export function CharacterRoom({
               />
             </View>
 
-            <View style={{ position: 'absolute', right: 8, bottom: 170, zIndex: 6 }}>
+            <View
+              style={{
+                position: 'absolute',
+                right: 8,
+                bottom: 88,
+                gap: 10,
+                zIndex: 5,
+                alignItems: 'center',
+              }}
+            >
+              <FeedChip
+                icon={<Utensils size={16} color={theme.colors.ink} strokeWidth={1.7} />}
+                label={t('care.feedMeal')}
+                count={`${meals}/${mealGoal}`}
+                onPress={onFeedMeal}
+              />
+              <FeedChip
+                icon={<Droplets size={16} color={theme.colors.ink} strokeWidth={1.7} />}
+                label={t('care.feedWater')}
+                count={`${water}/${waterGoal}`}
+                onPress={onFeedWater}
+              />
+            </View>
+
+            <View style={{ position: 'absolute', right: 8, bottom: 200, zIndex: 6 }}>
               <CharacterSpeechBubble text={speech} />
             </View>
 
@@ -105,6 +142,42 @@ export function CharacterRoom({
         </View>
       </ImageBackground>
     </View>
+  );
+}
+
+function FeedChip({
+  icon,
+  label,
+  count,
+  onPress,
+}: {
+  icon: ReactNode;
+  label: string;
+  count: string;
+  onPress?: () => void;
+}) {
+  const { theme } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={{
+        minWidth: 52,
+        paddingHorizontal: 10,
+        paddingVertical: 8,
+        borderRadius: 16,
+        backgroundColor: 'rgba(255,255,255,0.95)',
+        alignItems: 'center',
+        gap: 2,
+        ...theme.shadow.soft,
+      }}
+    >
+      {icon}
+      <ThemedText typo="caption" style={{ fontSize: 10 }}>
+        {count}
+      </ThemedText>
+    </Pressable>
   );
 }
 

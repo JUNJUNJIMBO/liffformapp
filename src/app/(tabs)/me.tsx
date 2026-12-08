@@ -1,7 +1,9 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
+import { CareLogCard } from '@/components/home/CareLogCard';
+import { PiggyBankCard } from '@/components/home/PiggyBankCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
@@ -15,12 +17,22 @@ export default function MeScreen() {
 
   return (
     <PatternBackdrop>
-      <SafeAreaView style={{ flex: 1, padding: theme.spacing.lg }} edges={['top']}>
-        <View style={{ gap: theme.spacing.md }}>
+      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+        <ScrollView
+          contentContainerStyle={{
+            padding: theme.spacing.lg,
+            paddingBottom: theme.spacing.xxl + 78,
+            gap: theme.spacing.md,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
           <ThemedText typo="greeting">{t('me.title')}</ThemedText>
           <ThemedText typo="subtitle" color="secondary">
             {t('me.subtitle')}
           </ThemedText>
+
+          <CareLogCard />
+          <PiggyBankCard />
 
           <Card>
             <View style={{ gap: theme.spacing.sm }}>
@@ -58,7 +70,7 @@ export default function MeScreen() {
           </Card>
 
           <Button label={t('home.dressUp')} onPress={() => router.push('/dress-up')} />
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </PatternBackdrop>
   );
