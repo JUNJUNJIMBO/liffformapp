@@ -25,11 +25,9 @@ export function WardrobeGrid({ title, items, selectedId, onSelect }: Props) {
               accessibilityRole="button"
               accessibilityState={{ selected }}
             >
-              <View style={[styles.swatch, { backgroundColor: item.fill, borderColor: item.accent }]}>
-                <Text style={styles.emoji}>{item.emoji}</Text>
-              </View>
+              <View style={[styles.swatch, { backgroundColor: item.fill }]} />
               <Text style={styles.label}>{item.name}</Text>
-              <Text style={styles.hint}>{selected ? '装備中 · タップで外す' : 'タップで装備'}</Text>
+              <Text style={styles.hint}>{selected ? '装備中' : '装備する'}</Text>
             </Pressable>
           );
         })}
@@ -43,9 +41,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   title: {
-    fontFamily: 'Fredoka_500Medium',
-    fontSize: 18,
-    color: colors.ink,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.inkTertiary,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
   },
   grid: {
     flexDirection: 'row',
@@ -53,36 +53,29 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   item: {
-    width: '47%',
-    backgroundColor: colors.white,
+    width: '48%',
+    backgroundColor: colors.surface,
     borderRadius: radii.md,
-    padding: spacing.sm,
-    borderWidth: 1.5,
-    borderColor: 'rgba(31, 42, 46, 0.08)',
-    gap: 4,
+    padding: spacing.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    gap: 6,
   },
   itemSelected: {
-    borderColor: colors.mintDeep,
-    backgroundColor: colors.mintSoft,
+    borderColor: colors.ink,
+    borderWidth: 1.5,
   },
   swatch: {
-    height: 54,
+    height: 44,
     borderRadius: radii.sm,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emoji: {
-    fontSize: 26,
   },
   label: {
-    fontFamily: 'Nunito_700Bold',
-    color: colors.ink,
     fontSize: 14,
+    fontWeight: '600',
+    color: colors.ink,
   },
   hint: {
-    fontFamily: 'Nunito_500Medium',
-    color: colors.inkMuted,
-    fontSize: 11,
+    fontSize: 12,
+    color: colors.inkTertiary,
   },
 });

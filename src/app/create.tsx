@@ -6,7 +6,6 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +13,7 @@ import {
   View,
 } from 'react-native';
 
+import { Button } from '@/components/ui/Button';
 import { useCharacterContext } from '@/context/CharacterContext';
 import { generateCharacterFromImage, hasAiGenerationConfigured } from '@/lib/stylize';
 import { colors, radii, spacing } from '@/lib/theme';
@@ -65,7 +65,7 @@ export default function CreateScreen() {
 
   async function createCharacter() {
     if (!pickedUri) {
-      Alert.alert('画像を選んでね', '写真またはイラストを選んでから生成してください。');
+      Alert.alert('画像を選んでください', '写真またはイラストを選んでから生成してください。');
       return;
     }
 
@@ -95,54 +95,42 @@ export default function CreateScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.lead}>
         {aiReady
-          ? 'APIキー検出済み — 可能なら AI 生成を使います。失敗時はローカル stylize にフォールバック。'
-          : 'APIキー未設定のため、ローカル stylize で Memoji 風アバター化します（製品感のあるMVP経路）。'}
+          ? 'APIキー検出済み — 可能なら AI 生成を使います。'
+          : '当面のプレースホルダ生成です。リアルな 3D CG 化は後続です。'}
       </Text>
 
       <View style={styles.preview}>
         {pickedUri ? (
           <Image source={{ uri: pickedUri }} style={styles.previewImage} contentFit="cover" />
         ) : (
-          <Text style={styles.previewPlaceholder}>ここに選んだ写真が表示されます</Text>
+          <Text style={styles.previewPlaceholder}>画像プレビュー</Text>
         )}
       </View>
 
       <View style={styles.row}>
-        <Pressable style={[styles.button, styles.secondary]} onPress={() => pick(false)}>
-          <Text style={styles.secondaryLabel}>ライブラリから選ぶ</Text>
-        </Pressable>
-        <Pressable style={[styles.button, styles.secondary]} onPress={() => pick(true)}>
-          <Text style={styles.secondaryLabel}>カメラで撮る</Text>
-        </Pressable>
+        <Button label="ライブラリ" variant="secondary" onPress={() => pick(false)} style={styles.flex} />
+        <Button label="カメラ" variant="secondary" onPress={() => pick(true)} style={styles.flex} />
       </View>
-      <Pressable style={[styles.button, styles.sample]} onPress={useSampleImage}>
-        <Text style={styles.sampleLabel}>サンプル画像で試す</Text>
-      </Pressable>
+      <Button label="サンプル画像" variant="ghost" onPress={useSampleImage} />
 
-      <Text style={styles.label}>なまえ</Text>
+      <Text style={styles.label}>名前</Text>
       <TextInput
         value={name}
         onChangeText={setName}
         placeholder="マイキャラ"
-        placeholderTextColor={colors.inkMuted}
+        placeholderTextColor={colors.inkTertiary}
         style={styles.input}
         maxLength={20}
       />
 
-      <Pressable
-        style={[styles.button, styles.primary, busy && styles.disabled]}
-        onPress={createCharacter}
-        disabled={busy}
-      >
-        {busy ? (
-          <View style={styles.busyRow}>
-            <ActivityIndicator color={colors.white} />
-            <Text style={styles.primaryLabel}>変身中…</Text>
-          </View>
-        ) : (
-          <Text style={styles.primaryLabel}>キャラを生成する</Text>
-        )}
-      </Pressable>
+      {busy ? (
+        <View style={styles.busy}>
+          <ActivityIndicator color={colors.ink} />
+          <Text style={styles.busyText}>生成中…</Text>
+        </View>
+      ) : (
+        <Button label="キャラを生成" onPress={createCharacter} />
+      )}
     </ScrollView>
   );
 }
@@ -153,17 +141,16 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   lead: {
-    fontFamily: 'Nunito_500Medium',
-    color: colors.inkMuted,
     fontSize: 14,
-    lineHeight: 21,
+    lineHeight: 20,
+    color: colors.inkSecondary,
   },
   preview: {
-    height: 260,
+    height: 280,
     borderRadius: radii.lg,
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: 'rgba(62, 143, 116, 0.2)',
+    backgroundColor: colors.stage,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -173,71 +160,41 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   previewPlaceholder: {
-    fontFamily: 'Nunito_500Medium',
-    color: colors.inkMuted,
+    color: colors.inkTertiary,
+    fontSize: 14,
   },
   row: {
     flexDirection: 'row',
     gap: spacing.sm,
   },
-  button: {
-    flex: 1,
-    borderRadius: radii.pill,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  primary: {
-    backgroundColor: colors.coral,
-    flex: undefined,
-  },
-  secondary: {
-    backgroundColor: colors.white,
-    borderWidth: 1.5,
-    borderColor: 'rgba(62, 143, 116, 0.3)',
-  },
-  primaryLabel: {
-    fontFamily: 'Fredoka_600SemiBold',
-    color: colors.white,
-    fontSize: 16,
-  },
-  secondaryLabel: {
-    fontFamily: 'Nunito_700Bold',
-    color: colors.mintDeep,
-    fontSize: 13,
-  },
-  sample: {
-    backgroundColor: colors.mintSoft,
-    borderWidth: 1.5,
-    borderColor: colors.mint,
-    flex: undefined,
-  },
-  sampleLabel: {
-    fontFamily: 'Nunito_700Bold',
-    color: colors.mintDeep,
-    fontSize: 14,
-  },
+  flex: { flex: 1 },
   label: {
-    fontFamily: 'Fredoka_500Medium',
-    color: colors.ink,
-    fontSize: 16,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.inkTertiary,
+    letterSpacing: 0.3,
+    textTransform: 'uppercase',
   },
   input: {
-    backgroundColor: colors.white,
-    borderRadius: radii.md,
-    borderWidth: 1.5,
-    borderColor: 'rgba(31, 42, 46, 0.1)',
+    backgroundColor: colors.surface,
+    borderRadius: radii.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderStrong,
     paddingHorizontal: spacing.md,
     paddingVertical: 14,
-    fontFamily: 'Nunito_500Medium',
     fontSize: 16,
     color: colors.ink,
   },
-  busyRow: {
+  busy: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.sm,
+    paddingVertical: 14,
   },
-  disabled: {
-    opacity: 0.7,
+  busyText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.ink,
   },
 });

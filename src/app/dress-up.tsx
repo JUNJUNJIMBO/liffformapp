@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { CharacterStage } from '@/components/CharacterStage';
 import { WardrobeGrid } from '@/components/WardrobeGrid';
+import { Button } from '@/components/ui/Button';
 import { ACCESSORIES, OUTFITS } from '@/data/outfits';
 import { useCharacterContext } from '@/context/CharacterContext';
-import { colors, radii, spacing } from '@/lib/theme';
+import { colors, spacing } from '@/lib/theme';
 
 export default function DressUpScreen() {
   const { character, equip } = useCharacterContext();
@@ -13,17 +14,15 @@ export default function DressUpScreen() {
   if (!character) {
     return (
       <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>先にキャラをつくってね</Text>
-        <Pressable style={styles.button} onPress={() => router.replace('/create')}>
-          <Text style={styles.buttonLabel}>キャラをつくる</Text>
-        </Pressable>
+        <Text style={styles.emptyTitle}>先にキャラをつくってください</Text>
+        <Button label="キャラをつくる" onPress={() => router.replace('/create')} />
       </View>
     );
   }
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <CharacterStage character={character} caption="タップで着脱できるよ" compact />
+      <CharacterStage character={character} caption="タップで着脱" compact />
       <WardrobeGrid
         title="服装"
         items={OUTFITS}
@@ -40,7 +39,7 @@ export default function DressUpScreen() {
           void equip({ equippedAccessoryId: id });
         }}
       />
-      <Text style={styles.footer}>装備は端末に自動保存されます。</Text>
+      <Text style={styles.footer}>装備は端末に自動保存されます</Text>
     </ScrollView>
   );
 }
@@ -57,26 +56,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.md,
     padding: spacing.lg,
+    backgroundColor: colors.bg,
   },
   emptyTitle: {
-    fontFamily: 'Fredoka_600SemiBold',
-    fontSize: 20,
+    fontSize: 17,
+    fontWeight: '600',
     color: colors.ink,
   },
-  button: {
-    backgroundColor: colors.mintDeep,
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: 14,
-  },
-  buttonLabel: {
-    fontFamily: 'Fredoka_600SemiBold',
-    color: colors.white,
-  },
   footer: {
-    fontFamily: 'Nunito_500Medium',
-    color: colors.inkMuted,
-    fontSize: 13,
+    fontSize: 12,
+    color: colors.inkTertiary,
     textAlign: 'center',
   },
 });

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -29,8 +28,8 @@ export function CharacterStage({
   compact = false,
   interactive = false,
 }: Props) {
-  const figureSize = compact ? 168 : interactive ? 248 : 228;
-  const walkRange = compact ? 40 : 96;
+  const figureSize = compact ? 160 : interactive ? 236 : 220;
+  const walkRange = compact ? 36 : 88;
   const useNativeDriver = Platform.OS !== 'web';
 
   const x = useRef(new Animated.Value(0)).current;
@@ -88,8 +87,6 @@ export function CharacterStage({
       );
       walkAnim.current.start();
 
-      // Periodic non-walk reactions while still moving slowly is noisy;
-      // interrupt briefly every ~9s for wave/look.
       const scheduleReaction = () => {
         clearReaction();
         reactionTimer.current = setTimeout(() => {
@@ -107,7 +104,6 @@ export function CharacterStage({
       scheduleReaction();
     };
 
-    // Flip facing based on x direction approximately via listener
     const id = x.addListener(({ value }) => {
       if (happyLock.current) return;
       if (value > 8 && facingRef.current !== 'right') applyFacing('right');
@@ -162,16 +158,7 @@ export function CharacterStage({
 
   return (
     <View style={[styles.stage, compact && styles.stageCompact, interactive && styles.stagePlay]}>
-      <LinearGradient
-        colors={['#F4FBF7', '#D7EFE5', '#C8E6DA']}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={styles.orbOne} />
-      <View style={styles.orbTwo} />
-      <View style={[styles.floor, compact && { bottom: 64 }]} />
-
+      <View style={[styles.floor, compact && { bottom: 56 }]} />
       <Pressable
         onPress={onTap}
         disabled={!interactive}
@@ -183,10 +170,7 @@ export function CharacterStage({
           <IdleCharacter character={character} size={figureSize} facing={facing} pose={pose} />
         </Animated.View>
       </Pressable>
-
-      {interactive ? (
-        <Text style={styles.hint}>タップするとよろこぶよ · たまごっちみたいに歩き回る</Text>
-      ) : null}
+      {interactive ? <Text style={styles.hint}>タップでリアクション</Text> : null}
       {caption ? <Text style={styles.caption}>{caption}</Text> : null}
       <Text style={[styles.name, compact && styles.nameCompact]}>{character.name}</Text>
     </View>
@@ -195,18 +179,19 @@ export function CharacterStage({
 
 const styles = StyleSheet.create({
   stage: {
-    minHeight: 360,
+    minHeight: 340,
     borderRadius: radii.lg,
+    backgroundColor: colors.stage,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'flex-end',
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
-    borderWidth: 1,
-    borderColor: 'rgba(62, 143, 116, 0.18)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
   },
-  stageCompact: { minHeight: 250 },
-  stagePlay: { minHeight: 400 },
+  stageCompact: { minHeight: 240 },
+  stagePlay: { minHeight: 380 },
   arena: {
     width: '100%',
     alignItems: 'center',
@@ -214,48 +199,28 @@ const styles = StyleSheet.create({
   },
   floor: {
     position: 'absolute',
-    left: 28,
-    right: 28,
-    bottom: 88,
-    height: 16,
-    borderRadius: 20,
-    backgroundColor: 'rgba(62, 143, 116, 0.12)',
-  },
-  orbOne: {
-    position: 'absolute',
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    backgroundColor: 'rgba(232, 137, 107, 0.16)',
-    top: 24,
-    right: -20,
-  },
-  orbTwo: {
-    position: 'absolute',
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: 'rgba(123, 196, 168, 0.28)',
-    bottom: 40,
-    left: -24,
+    left: 32,
+    right: 32,
+    bottom: 72,
+    height: 1,
+    backgroundColor: colors.borderStrong,
   },
   hint: {
     marginTop: spacing.xs,
-    fontFamily: 'Nunito_500Medium',
-    color: colors.inkMuted,
     fontSize: 12,
+    color: colors.inkTertiary,
   },
   caption: {
     marginTop: 2,
-    fontFamily: 'Nunito_500Medium',
-    color: colors.inkMuted,
-    fontSize: 13,
+    fontSize: 12,
+    color: colors.inkTertiary,
   },
   name: {
-    marginTop: 2,
-    fontFamily: 'Fredoka_600SemiBold',
-    fontSize: 26,
+    marginTop: 4,
+    fontSize: 20,
+    fontWeight: '600',
+    letterSpacing: -0.3,
     color: colors.ink,
   },
-  nameCompact: { fontSize: 20 },
+  nameCompact: { fontSize: 17 },
 });
