@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Liffform",
+    "slug": "liffformapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "liffform",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#E8F3EE"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.liffform.personal",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "写真からあなたのかわいいキャラを作るために、フォトライブラリへのアクセスが必要です。",
+        "NSCameraUsageDescription": "カメラで撮った写真からキャラを作るために、カメラへのアクセスが必要です。"
+      }
+    },
+    "android": {
+      "package": "app.liffform.personal",
+      "adaptiveIcon": {
+        "backgroundColor": "#E8F3EE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.CAMERA"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-asset",
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "写真からあなたのかわいいキャラを作るために、フォトライブラリへのアクセスが必要です。",
+          "cameraPermission": "カメラで撮った写真からキャラを作るために、カメラへのアクセスが必要です。",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
