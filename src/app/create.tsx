@@ -7,19 +7,27 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
-  StyleSheet,
-  Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
+import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
+import { ThemedText } from '@/components/ui/ThemedText';
 import { useCharacterContext } from '@/context/CharacterContext';
+import { useTheme } from '@/design/ThemeProvider';
+import { useI18n } from '@/i18n';
 import { generateCharacterFromImage, hasAiGenerationConfigured } from '@/lib/stylize';
-import { colors, radii, spacing } from '@/lib/theme';
 import type { CharacterProfile } from '@/types/character';
 
+/** LITTLE ORBIT continuity: beige hoodie + headphones from day one. */
+const DEFAULT_OUTFIT_ID = 'outfit-hoodie';
+const DEFAULT_ACCESSORY_ID = 'acc-headphones';
+
 export default function CreateScreen() {
+  const { theme } = useTheme();
+  const { t } = useI18n();
   const { upsert } = useCharacterContext();
   const [pickedUri, setPickedUri] = useState<string | null>(null);
   const [name, setName] = useState('マイキャラ');
@@ -40,7 +48,7 @@ export default function CreateScreen() {
       : await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permission.granted) {
-      Alert.alert('許可が必要です', 'キャラ作成には写真へのアクセス許可が必要です。');
+      Alert.alert(t('create.permissionTitle'), t('create.permissionBody'));
       return;
     }
 
@@ -65,7 +73,7 @@ export default function CreateScreen() {
 
   async function createCharacter() {
     if (!pickedUri) {
-      Alert.alert('画像を選んでください', '写真またはイラストを選んでから生成してください。');
+      Alert.alert(t('create.needImageTitle'), t('create.needImageBody'));
       return;
     }
 
@@ -74,127 +82,132 @@ export default function CreateScreen() {
       const generated = await generateCharacterFromImage(pickedUri);
       const profile: CharacterProfile = {
         id: `char_${Date.now()}`,
-        name: name.trim() || 'マイキャラ',
+        name: name.trim() || t('create.defaultName'),
         faceUri: generated.faceUri,
         generationMode: generated.mode,
         palette: generated.palette,
         createdAt: new Date().toISOString(),
-        equippedOutfitId: 'outfit-tee',
-        equippedAccessoryId: null,
+        equippedOutfitId: DEFAULT_OUTFIT_ID,
+        equippedAccessoryId: DEFAULT_ACCESSORY_ID,
       };
       await upsert(profile);
       router.replace('/');
     } catch (error) {
-      Alert.alert('生成に失敗しました', error instanceof Error ? error.message : 'もう一度試してください。');
+      Alert.alert(
+        t('create.failTitle'),
+        error instanceof Error ? error.message : t('create.failBody'),
+      );
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Text style={styles.lead}>
-        {aiReady
-          ? 'APIキー検出済み — 可能なら AI 生成を使います。'
-          : '当面のプレースホルダ生成です。リアルな 3D CG 化は後続です。'}
-      </Text>
+    <PatternBackdrop>
+      <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+        <ScrollView
+          contentContainerStyle={{
+            padding: theme.spacing.lg,
+            gap: theme.spacing.md,
+            paddingBottom: theme.spacing.xxl,
+          }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={{ gap: 4 }}>
+            <ThemedText typo="brand" color="secondary">
+              LITTLE ORBIT
+            </ThemedText>
+            <ThemedText typo="subtitle" color="secondary">
+              {aiReady ? t('create.leadAi') : t('create.leadPlaceholder')}
+            </ThemedText>
+          </View>
 
-      <View style={styles.preview}>
-        {pickedUri ? (
-          <Image source={{ uri: pickedUri }} style={styles.previewImage} contentFit="cover" />
-        ) : (
-          <Text style={styles.previewPlaceholder}>画像プレビュー</Text>
-        )}
-      </View>
+          <View
+            style={{
+              height: 300,
+              borderRadius: theme.radii.xl,
+              backgroundColor: theme.colors.stage,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+              ...theme.shadow.soft,
+            }}
+          >
+            {pickedUri ? (
+              <Image source={{ uri: pickedUri }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+            ) : (
+              <View style={{ alignItems: 'center', gap: 8, paddingHorizontal: theme.spacing.lg }}>
+                <ThemedText typo="title">{t('create.previewEmpty')}</ThemedText>
+                <ThemedText typo="caption" color="tertiary" style={{ textAlign: 'center' }}>
+                  {t('create.previewHint')}
+                </ThemedText>
+              </View>
+            )}
+          </View>
 
-      <View style={styles.row}>
-        <Button label="ライブラリ" variant="secondary" onPress={() => pick(false)} style={styles.flex} />
-        <Button label="カメラ" variant="secondary" onPress={() => pick(true)} style={styles.flex} />
-      </View>
-      <Button label="サンプル画像" variant="ghost" onPress={useSampleImage} />
+          <ThemedText typo="caption" color="secondary">
+            {t('create.lookNote')}
+          </ThemedText>
 
-      <Text style={styles.label}>名前</Text>
-      <TextInput
-        value={name}
-        onChangeText={setName}
-        placeholder="マイキャラ"
-        placeholderTextColor={colors.inkTertiary}
-        style={styles.input}
-        maxLength={20}
-      />
+          <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+            <Button
+              label={t('create.library')}
+              variant="secondary"
+              onPress={() => void pick(false)}
+              style={{ flex: 1 }}
+            />
+            <Button
+              label={t('create.camera')}
+              variant="secondary"
+              onPress={() => void pick(true)}
+              style={{ flex: 1 }}
+            />
+          </View>
+          <Button label={t('create.sample')} variant="ghost" onPress={() => void useSampleImage()} />
 
-      {busy ? (
-        <View style={styles.busy}>
-          <ActivityIndicator color={colors.ink} />
-          <Text style={styles.busyText}>生成中…</Text>
-        </View>
-      ) : (
-        <Button label="キャラを生成" onPress={createCharacter} />
-      )}
-    </ScrollView>
+          <ThemedText typo="label" color="tertiary">
+            {t('create.nameLabel')}
+          </ThemedText>
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder={t('create.defaultName')}
+            placeholderTextColor={theme.colors.inkTertiary}
+            style={{
+              backgroundColor: theme.colors.surface,
+              borderRadius: theme.radii.md,
+              borderWidth: 1,
+              borderColor: theme.colors.borderStrong,
+              paddingHorizontal: theme.spacing.md,
+              paddingVertical: 14,
+              fontSize: theme.typography.body.fontSize,
+              color: theme.colors.ink,
+              fontFamily: theme.fonts.regular,
+            }}
+            maxLength={20}
+          />
+
+          {busy ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: theme.spacing.sm,
+                paddingVertical: 14,
+              }}
+            >
+              <ActivityIndicator color={theme.colors.primaryDeep} />
+              <ThemedText typo="label">{t('create.busy')}</ThemedText>
+            </View>
+          ) : (
+            <Button label={t('create.generate')} onPress={() => void createCharacter()} />
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </PatternBackdrop>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    padding: spacing.lg,
-    gap: spacing.md,
-  },
-  lead: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: colors.inkSecondary,
-  },
-  preview: {
-    height: 280,
-    borderRadius: radii.lg,
-    backgroundColor: colors.stage,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  previewImage: {
-    width: '100%',
-    height: '100%',
-  },
-  previewPlaceholder: {
-    color: colors.inkTertiary,
-    fontSize: 14,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  flex: { flex: 1 },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.inkTertiary,
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-  },
-  input: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderStrong,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 14,
-    fontSize: 16,
-    color: colors.ink,
-  },
-  busy: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: 14,
-  },
-  busyText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-});

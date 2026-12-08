@@ -1,16 +1,22 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CharacterStage } from '@/components/CharacterStage';
 import { WardrobeGrid } from '@/components/WardrobeGrid';
 import { Button } from '@/components/ui/Button';
+import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
+import { ThemedText } from '@/components/ui/ThemedText';
 import { ACCESSORIES, OUTFITS } from '@/data/outfits';
 import { useCharacterContext } from '@/context/CharacterContext';
 import { useProgress } from '@/context/ProgressContext';
-import { colors, spacing } from '@/lib/theme';
+import { useTheme } from '@/design/ThemeProvider';
+import { useI18n } from '@/i18n';
 
 export default function DressUpScreen() {
+  const { theme } = useTheme();
+  const { t } = useI18n();
   const { character, equip } = useCharacterContext();
   const { ready, isUnlocked } = useProgress();
 
@@ -33,61 +39,63 @@ export default function DressUpScreen() {
 
   if (!character) {
     return (
-      <View style={styles.empty}>
-        <Text style={styles.emptyTitle}>先にキャラをつくってください</Text>
-        <Button label="キャラをつくる" onPress={() => router.replace('/create')} />
-      </View>
+      <PatternBackdrop>
+        <SafeAreaView
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: theme.spacing.md }}
+          edges={['bottom']}
+        >
+          <ThemedText typo="title">{t('dressup.needCharacter')}</ThemedText>
+          <Button label={t('create.title')} onPress={() => router.replace('/create')} />
+        </SafeAreaView>
+      </PatternBackdrop>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <CharacterStage character={character} caption="タップで着脱 · ロックはミッションで解除" compact />
-      <WardrobeGrid
-        title="服装"
-        items={OUTFITS}
-        selectedId={character.equippedOutfitId}
-        isUnlocked={isUnlocked}
-        onSelect={(id) => {
-          void equip({ equippedOutfitId: id });
-        }}
-      />
-      <WardrobeGrid
-        title="アクセサリー"
-        items={ACCESSORIES}
-        selectedId={character.equippedAccessoryId}
-        isUnlocked={isUnlocked}
-        onSelect={(id) => {
-          void equip({ equippedAccessoryId: id });
-        }}
-      />
-      <Text style={styles.footer}>装備とアンロックは端末に自動保存されます</Text>
-    </ScrollView>
+    <PatternBackdrop>
+      <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
+        <ScrollView
+          contentContainerStyle={{
+            padding: theme.spacing.lg,
+            gap: theme.spacing.lg,
+            paddingBottom: theme.spacing.xxl,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={{ gap: 4 }}>
+            <ThemedText typo="brand" color="secondary">
+              LITTLE ORBIT
+            </ThemedText>
+            <ThemedText typo="subtitle" color="secondary">
+              {t('dressup.subtitle')}
+            </ThemedText>
+          </View>
+
+          <CharacterStage character={character} caption={t('dressup.caption')} compact />
+
+          <WardrobeGrid
+            title={t('dressup.outfit')}
+            items={OUTFITS}
+            selectedId={character.equippedOutfitId}
+            isUnlocked={isUnlocked}
+            onSelect={(id) => {
+              void equip({ equippedOutfitId: id });
+            }}
+          />
+          <WardrobeGrid
+            title={t('dressup.accessory')}
+            items={ACCESSORIES}
+            selectedId={character.equippedAccessoryId}
+            isUnlocked={isUnlocked}
+            onSelect={(id) => {
+              void equip({ equippedAccessoryId: id });
+            }}
+          />
+          <ThemedText typo="caption" color="tertiary" style={{ textAlign: 'center' }}>
+            {t('dressup.footer')}
+          </ThemedText>
+        </ScrollView>
+      </SafeAreaView>
+    </PatternBackdrop>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    padding: spacing.lg,
-    gap: spacing.lg,
-    paddingBottom: spacing.xxl,
-  },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
-    backgroundColor: colors.bg,
-  },
-  emptyTitle: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-  footer: {
-    fontSize: 12,
-    color: colors.inkTertiary,
-    textAlign: 'center',
-  },
-});

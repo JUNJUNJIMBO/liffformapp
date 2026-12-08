@@ -317,6 +317,57 @@ export function IdleCharacter({
               ]}
             />
           ) : null}
+          {accessory?.id === 'acc-headphones' ? (
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                top: head * 0.08,
+                left: -head * 0.12,
+                right: -head * 0.12,
+                height: head * 0.7,
+                zIndex: 8,
+              }}
+            >
+              <View
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: '18%',
+                  right: '18%',
+                  height: head * 0.1,
+                  borderRadius: 99,
+                  backgroundColor: accessory.accent,
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: head * 0.12,
+                  width: head * 0.28,
+                  height: head * 0.36,
+                  borderRadius: head * 0.14,
+                  backgroundColor: accessory.fill,
+                  borderWidth: 2,
+                  borderColor: accessory.accent,
+                }}
+              />
+              <View
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: head * 0.12,
+                  width: head * 0.28,
+                  height: head * 0.36,
+                  borderRadius: head * 0.14,
+                  backgroundColor: accessory.fill,
+                  borderWidth: 2,
+                  borderColor: accessory.accent,
+                }}
+              />
+            </View>
+          ) : null}
         </Animated.View>
 
         <View
@@ -391,6 +442,19 @@ export function IdleCharacter({
                   borderColor: clothDeep,
                 }}
               />
+              {outfit?.id === 'outfit-hoodie' ? (
+                <View
+                  style={{
+                    marginTop: 10,
+                    width: '52%',
+                    height: torsoH * 0.22,
+                    borderRadius: 10,
+                    borderWidth: 1.5,
+                    borderColor: 'rgba(0,0,0,0.08)',
+                    backgroundColor: 'rgba(255,255,255,0.12)',
+                  }}
+                />
+              ) : null}
               {accessory?.id === 'acc-scarf' ? (
                 <View
                   style={{

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Liffform",
+    "name": "LITTLE ORBIT",
     "slug": "liffformapp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,21 +11,23 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FAFAFA"
+      "backgroundColor": "#F4F1EA"
     },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.liffform.personal",
+      "buildNumber": "1",
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "写真からあなたのかわいいキャラを作るために、フォトライブラリへのアクセスが必要です。",
-        "NSCameraUsageDescription": "カメラで撮った写真からキャラを作るために、カメラへのアクセスが必要です。",
-        "NSMotionUsageDescription": "ミッションの歩数進捗のために、モーションとフィットネスデータへのアクセスが必要です。"
+        "CFBundleDisplayName": "LITTLE ORBIT",
+        "NSPhotoLibraryUsageDescription": "LITTLE ORBIT であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
+        "NSCameraUsageDescription": "LITTLE ORBIT でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
+        "NSMotionUsageDescription": "LITTLE ORBIT の歩数ミッションのために、モーションとフィットネスデータへのアクセスが必要です。"
       }
     },
     "android": {
       "package": "app.liffform.personal",
       "adaptiveIcon": {
-        "backgroundColor": "#FAFAFA",
+        "backgroundColor": "#F4F1EA",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -33,7 +35,8 @@
       "permissions": [
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.CAMERA",
-        "android.permission.ACTIVITY_RECOGNITION"
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -57,8 +60,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "写真からあなたのかわいいキャラを作るために、フォトライブラリへのアクセスが必要です。",
-          "cameraPermission": "カメラで撮った写真からキャラを作るために、カメラへのアクセスが必要です。",
+          "photosPermission": "LITTLE ORBIT であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
+          "cameraPermission": "LITTLE ORBIT でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
           "microphonePermission": false
         }
       ],
@@ -70,7 +73,7 @@
             "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
             "NSExtensionActivationSupportsText": true
           },
-          "iosShareExtensionName": "Liffform Share",
+          "iosShareExtensionName": "LITTLE ORBIT Share",
           "androidIntentFilters": ["text/*"],
           "androidMainActivityAttributes": {
             "android:launchMode": "singleTask"

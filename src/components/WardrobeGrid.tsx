@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { ThemedText } from '@/components/ui/ThemedText';
+import { useTheme } from '@/design/ThemeProvider';
+import { useI18n } from '@/i18n';
 import type { WardrobeItem } from '@/types/character';
-import { colors, radii, spacing } from '@/lib/theme';
 
 type Props = {
   title: string;
@@ -13,10 +15,15 @@ type Props = {
 };
 
 export function WardrobeGrid({ title, items, selectedId, onSelect, isUnlocked }: Props) {
+  const { theme } = useTheme();
+  const { t } = useI18n();
+
   return (
-    <View style={styles.section}>
-      <Text style={styles.title}>{title}</Text>
-      <View style={styles.grid}>
+    <View style={{ gap: theme.spacing.sm }}>
+      <ThemedText typo="label" color="tertiary">
+        {title}
+      </ThemedText>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
         {items.map((item) => {
           const unlocked = isUnlocked ? isUnlocked(item.id) : true;
           const selected = selectedId === item.id;
@@ -27,19 +34,41 @@ export function WardrobeGrid({ title, items, selectedId, onSelect, isUnlocked }:
                 if (!unlocked) return;
                 onSelect(selected ? null : item.id);
               }}
-              style={[
-                styles.item,
-                selected && styles.itemSelected,
-                !unlocked && styles.itemLocked,
-              ]}
+              style={{
+                width: '48%',
+                backgroundColor: selected ? theme.colors.primarySoft : theme.colors.surface,
+                borderRadius: theme.radii.lg,
+                padding: theme.spacing.md,
+                borderWidth: selected ? 1.5 : 1,
+                borderColor: selected ? theme.colors.primaryDeep : theme.colors.border,
+                gap: 6,
+                opacity: unlocked ? 1 : 0.45,
+                ...theme.shadow.soft,
+              }}
               accessibilityRole="button"
               accessibilityState={{ selected, disabled: !unlocked }}
             >
-              <View style={[styles.swatch, { backgroundColor: item.fill }]} />
-              <Text style={styles.label}>{item.name}</Text>
-              <Text style={styles.hint}>
-                {!unlocked ? 'ロック中' : selected ? '装備中' : '装備する'}
-              </Text>
+              <View
+                style={{
+                  height: 48,
+                  borderRadius: theme.radii.md,
+                  backgroundColor: item.fill,
+                  borderWidth: 1,
+                  borderColor: item.accent,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <ThemedText typo="title">{item.emoji}</ThemedText>
+              </View>
+              <ThemedText typo="label">{item.name}</ThemedText>
+              <ThemedText typo="caption" color="tertiary">
+                {!unlocked
+                  ? t('dressup.locked')
+                  : selected
+                    ? t('dressup.equipped')
+                    : t('dressup.equip')}
+              </ThemedText>
             </Pressable>
           );
         })}
@@ -47,50 +76,3 @@ export function WardrobeGrid({ title, items, selectedId, onSelect, isUnlocked }:
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  section: {
-    gap: spacing.sm,
-  },
-  title: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.inkTertiary,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-  },
-  item: {
-    width: '48%',
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-    gap: 6,
-  },
-  itemSelected: {
-    borderColor: colors.ink,
-    borderWidth: 1.5,
-  },
-  itemLocked: {
-    opacity: 0.45,
-  },
-  swatch: {
-    height: 44,
-    borderRadius: radii.sm,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-  hint: {
-    fontSize: 12,
-    color: colors.inkTertiary,
-  },
-});

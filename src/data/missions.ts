@@ -32,7 +32,7 @@ export const MISSIONS: MissionDef[] = [
     description: '今日 2,000 歩歩く',
     kind: 'steps',
     target: 2000,
-    rewardItemId: 'acc-headphones',
+    rewardItemId: 'acc-watch',
   },
   {
     id: 'mission-steps-5k',
