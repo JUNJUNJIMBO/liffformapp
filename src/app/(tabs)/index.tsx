@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ActivityCard } from '@/components/home/ActivityCard';
 import { CharacterRoom } from '@/components/home/CharacterRoom';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { MoodCard, type HomeMood } from '@/components/home/MoodCard';
@@ -40,23 +39,12 @@ function speechFor(hour: number, tapped: boolean, mood: HomeMood): MessageKey {
 
 export default function HomeScreen() {
   const { theme } = useTheme();
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [todos, setTodos] = useState<HomeTodo[]>(DUMMY_TODOS);
   const [mood, setMood] = useState<HomeMood>('great');
   const [tapped, setTapped] = useState(false);
 
-  const now = useMemo(() => new Date(), []);
-  const hour = now.getHours();
-  const weekday = now.toLocaleDateString(locale === 'ja' ? 'ja-JP' : 'en-US', {
-    weekday: 'short',
-  });
-  const dateLabel = t('home.dateFormat', {
-    weekday,
-    month: now.getMonth() + 1,
-    day: now.getDate(),
-  });
-
-  const charMood = hour >= 22 || hour < 5 ? 'sleepy' : mood === 'great' || mood === 'good' ? 'happy' : 'calm';
+  const hour = useMemo(() => new Date().getHours(), []);
 
   const toggleTodo = (id: string) => {
     setTodos((prev) => prev.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo)));
@@ -68,36 +56,30 @@ export default function HomeScreen() {
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
         <ScrollView
           contentContainerStyle={{
-            paddingHorizontal: theme.spacing.lg,
-            paddingTop: theme.spacing.sm,
-            paddingBottom: theme.spacing.xxl + 72,
-            gap: theme.spacing.md,
+            paddingHorizontal: 20,
+            paddingTop: 8,
+            paddingBottom: theme.spacing.xxl + 78,
+            gap: 16,
           }}
           showsVerticalScrollIndicator={false}
         >
           <HomeHeader
-            dateLabel={dateLabel}
             greeting={`${t(greetingKey(hour))}!`}
-            subtitle={t(hour < 17 ? 'home.subtitleGreat' : 'home.subtitleLovely')}
+            subtitle={`${t(hour < 17 ? 'home.subtitleGreat' : 'home.subtitleLovely')} ✨`}
           />
 
-          <View style={{ gap: theme.spacing.sm }}>
-            <ActivityCard
-              steps={DUMMY_STEPS}
-              stepGoal={DUMMY_STEP_GOAL}
-              missionsDone={DUMMY_MISSIONS_DONE}
-              missionsTotal={DUMMY_MISSIONS_TOTAL}
-            />
-            <CharacterRoom
-              speech={t(speechFor(hour, tapped, mood))}
-              mood={charMood}
-              onTapCharacter={() => setTapped(true)}
-            />
-          </View>
+          <CharacterRoom
+            speech={t(speechFor(hour, tapped, mood))}
+            steps={DUMMY_STEPS}
+            stepGoal={DUMMY_STEP_GOAL}
+            missionsDone={DUMMY_MISSIONS_DONE}
+            missionsTotal={DUMMY_MISSIONS_TOTAL}
+            onTapCharacter={() => setTapped(true)}
+          />
 
           <SavedContentSection items={DUMMY_SAVED} />
 
-          <View style={{ flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'stretch' }}>
+          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch' }}>
             <TodoCard todos={todos} onToggle={toggleTodo} />
             <MoodCard value={mood} onChange={setMood} />
           </View>

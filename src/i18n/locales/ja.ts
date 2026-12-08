@@ -33,7 +33,7 @@ export const ja = {
   'home.moodCurrent': '{mood}',
   'home.speech.default': '今日も一緒に過ごそう。',
   'home.speech.tap': 'おかえり！',
-  'home.speech.happy': 'いい調子だね。',
+  'home.speech.happy': 'いい調子だね。その調子！',
   'home.speech.rest': '少し休憩しよう。',
   'home.speech.weather': '今日はいい天気だね。',
 

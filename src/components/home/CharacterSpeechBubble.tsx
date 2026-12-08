@@ -12,30 +12,25 @@ export function CharacterSpeechBubble({ text }: Props) {
   return (
     <View
       style={{
-        maxWidth: 150,
-        backgroundColor: theme.colors.surface,
-        borderRadius: theme.radii.lg,
-        paddingHorizontal: theme.spacing.sm + 4,
-        paddingVertical: theme.spacing.sm,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
+        maxWidth: 148,
+        backgroundColor: 'rgba(255,255,255,0.96)',
+        borderRadius: 18,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
         ...theme.shadow.soft,
       }}
     >
-      <ThemedText typo="caption" color="ink">
+      <ThemedText typo="caption" color="ink" style={{ fontSize: 12, lineHeight: 17 }}>
         {text}
       </ThemedText>
       <View
         style={{
           position: 'absolute',
-          left: -6,
-          bottom: 14,
+          left: 18,
+          bottom: -5,
           width: 12,
           height: 12,
-          backgroundColor: theme.colors.surface,
-          borderLeftWidth: 1,
-          borderBottomWidth: 1,
-          borderColor: theme.colors.border,
+          backgroundColor: 'rgba(255,255,255,0.96)',
           transform: [{ rotate: '45deg' }],
         }}
       />

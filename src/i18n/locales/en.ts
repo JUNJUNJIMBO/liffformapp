@@ -35,7 +35,7 @@ export const en: Messages = {
   'home.moodCurrent': '{mood}',
   'home.speech.default': 'Let’s spend today together.',
   'home.speech.tap': 'Welcome back!',
-  'home.speech.happy': 'You’re doing great.',
+  'home.speech.happy': "You're doing great! Keep going!",
   'home.speech.rest': 'Let’s take a short break.',
   'home.speech.weather': 'Nice weather today.',
 

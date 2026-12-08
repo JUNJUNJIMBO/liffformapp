@@ -25,11 +25,9 @@ export function TodoCard({ todos, onToggle }: Props) {
       style={{
         flex: 1,
         backgroundColor: theme.colors.surface,
-        borderRadius: theme.radii.xl,
-        padding: theme.spacing.md,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        gap: theme.spacing.sm,
+        borderRadius: 22,
+        padding: 14,
+        gap: 10,
         ...theme.shadow.card,
       }}
     >
@@ -40,40 +38,42 @@ export function TodoCard({ todos, onToggle }: Props) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View
             style={{
-              width: 28,
-              height: 28,
-              borderRadius: 14,
-              backgroundColor: theme.colors.primarySoft,
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              backgroundColor: '#E4EBE0',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Check size={16} color={theme.colors.primaryDeep} strokeWidth={2.25} />
+            <Check size={14} color={theme.colors.primaryDeep} strokeWidth={2.5} />
           </View>
-          <ThemedText typo="title">{t('home.todoTitle')}</ThemedText>
+          <ThemedText typo="label" style={{ fontSize: 14 }}>
+            {t('home.todoTitle')}
+          </ThemedText>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
           <ThemedText typo="caption" color="secondary">
             {t('home.todoProgress', { done, total })}
           </ThemedText>
-          <ChevronRight size={16} color={theme.colors.inkTertiary} />
+          <ChevronRight size={15} color={theme.colors.inkTertiary} />
         </View>
       </Pressable>
 
-      <ProgressBar value={done} max={Math.max(total, 1)} />
+      <ProgressBar value={done} max={Math.max(total, 1)} height={5} />
 
-      <View style={{ gap: 6 }}>
+      <View style={{ gap: 8 }}>
         {todos.slice(0, 3).map((todo) => (
-          <Animated.View key={todo.id} layout={Layout.springify()} entering={FadeIn.duration(180)}>
+          <Animated.View key={todo.id} layout={Layout.springify()} entering={FadeIn.duration(160)}>
             <Pressable
               onPress={() => onToggle(todo.id)}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
             >
               <View
                 style={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: 11,
+                  width: 20,
+                  height: 20,
+                  borderRadius: 10,
                   borderWidth: 1.5,
                   borderColor: todo.done ? theme.colors.primaryDeep : theme.colors.borderStrong,
                   backgroundColor: todo.done ? theme.colors.primary : 'transparent',
@@ -81,12 +81,16 @@ export function TodoCard({ todos, onToggle }: Props) {
                   justifyContent: 'center',
                 }}
               >
-                {todo.done ? <Check size={12} color={theme.colors.ink} strokeWidth={3} /> : null}
+                {todo.done ? <Check size={11} color={theme.colors.ink} strokeWidth={3} /> : null}
               </View>
               <ThemedText
                 typo="body"
                 color={todo.done ? 'tertiary' : 'ink'}
-                style={todo.done ? { textDecorationLine: 'line-through' } : undefined}
+                style={[
+                  { fontSize: 13, flex: 1 },
+                  todo.done ? { textDecorationLine: 'line-through' } : null,
+                ]}
+                numberOfLines={1}
               >
                 {todo.title}
               </ThemedText>
