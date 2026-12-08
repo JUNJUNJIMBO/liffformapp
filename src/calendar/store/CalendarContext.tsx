@@ -61,7 +61,7 @@ function toEventFields(draft: DraftInput): Omit<CalendarEvent, 'id' | 'createdAt
       ? { rule: draft.recurrenceRule, until: draft.recurrenceUntil }
       : undefined;
   return {
-    title: draft.title.trim() || '—',
+    title: draft.title.trim() || 'calendar.untitled',
     notes: draft.notes?.trim() || undefined,
     startAt: draft.startAt,
     endAt: draft.endAt,

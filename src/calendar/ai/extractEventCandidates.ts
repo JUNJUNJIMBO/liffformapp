@@ -55,7 +55,7 @@ export function extractEventCandidates(input: {
         .replace(/\d{1,2}[\/月]\d{1,2}日?/g, '')
         .replace(/tomorrow|明日/gi, '')
         .trim()
-        .slice(0, 48) || 'untitled';
+        .slice(0, 48) || 'calendar.untitled';
 
     out.push({
       title,

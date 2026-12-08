@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { CareLogCard } from '@/components/home/CareLogCard';
 import { PiggyBankCard } from '@/components/home/PiggyBankCard';
 import { MoodInsightsCard } from '@/components/journal/MoodInsightsCard';
+import { SocialStubsSection } from '@/components/social/SocialStubsSection';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
@@ -35,6 +36,7 @@ export default function MeScreen() {
           <CareLogCard />
           <PiggyBankCard />
           <MoodInsightsCard compact />
+          <SocialStubsSection />
 
           <Card>
             <View style={{ gap: theme.spacing.sm }}>

@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CalendarScreen } from '@/calendar/screens/CalendarScreen';
 import { LifeStubsSection } from '@/components/life/LifeStubsSection';
+import { SocialStubsSection } from '@/components/social/SocialStubsSection';
 import { LoyaltyCardsSection } from '@/components/plans/LoyaltyCardsSection';
 import { RecurringSection } from '@/components/plans/RecurringSection';
 import { SubscriptionsSection } from '@/components/plans/SubscriptionsSection';
@@ -35,6 +36,7 @@ export default function PlansScreen() {
           </View>
 
           <CalendarScreen />
+          <SocialStubsSection />
           <LifeStubsSection />
           <VaultNotesSection />
           <RecurringSection />

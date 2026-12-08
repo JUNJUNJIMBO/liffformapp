@@ -66,13 +66,19 @@ export function EventEditor({ visible, dayKey, editing, onClose }: Props) {
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View
-        style={{
-          flex: 1,
-          justifyContent: 'flex-end',
-          backgroundColor: 'rgba(0,0,0,0.25)',
-        }}
-      >
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            backgroundColor: theme.colors.ink,
+            opacity: 0.28,
+          }}
+        />
         <ScrollView
           style={{
             backgroundColor: theme.colors.surface,

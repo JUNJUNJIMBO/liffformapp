@@ -175,11 +175,18 @@ export function CalendarScreen({ compact }: Props) {
         <MonthGrid
           onSelectDay={(d) => {
             setFocusDayKey(d);
-            if (!movingEventId) openCreate(d);
+            // Focus only — create via ＋ to avoid accidental editors.
           }}
           onOpenOccurrence={openOcc}
           dayTint={dayTint}
           stamps={stampMap}
+        />
+      ) : null}
+      {viewMode === 'month' ? (
+        <Button
+          label={t('calendar.addForDay', { day: focusDayKey.slice(-2) })}
+          variant="secondary"
+          onPress={() => openCreate(focusDayKey)}
         />
       ) : null}
       {viewMode === 'week' ? (
