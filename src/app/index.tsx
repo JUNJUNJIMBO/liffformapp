@@ -31,8 +31,8 @@ export default function HomeScreen() {
           <Text style={styles.brand}>Liffform</Text>
           <Text style={styles.tagline}>
             {character
-              ? 'あなたの小さな分身が、ここでまったり待ってるよ。'
-              : '写真から、たまごっちみたいな自分キャラをつくろう。'}
+              ? '全身の分身がステージを歩いたり、タップでよろこんだりするよ。'
+              : '写真から、Memoji 風の自分キャラをつくろう。'}
           </Text>
         </View>
 
@@ -40,10 +40,11 @@ export default function HomeScreen() {
           <>
             <CharacterStage
               character={character}
+              interactive
               caption={
                 character.generationMode === 'ai'
-                  ? 'AI スタイルで生成'
-                  : 'ローカル stylize（APIキーなしでも動くMVP）'
+                  ? 'AI スタイルで生成 · Apple アバター寄りの等身'
+                  : 'ローカル stylize · Apple Memoji 寄りの等身（ちびではない）'
               }
             />
             <View style={styles.actions}>
@@ -66,7 +67,7 @@ export default function HomeScreen() {
             <View style={styles.emptyOrb} />
             <Text style={styles.emptyTitle}>まだキャラがいないよ</Text>
             <Text style={styles.emptyBody}>
-              写真やイラストを選ぶと、ちびキャラに変身。服装も付け外しできる。
+              写真やイラストを選ぶと、Memoji 風の等身キャラに変身。服装も付け外しできる。
             </Text>
             <Pressable
               style={[styles.button, styles.primary]}

@@ -96,7 +96,7 @@ export default function CreateScreen() {
       <Text style={styles.lead}>
         {aiReady
           ? 'APIキー検出済み — 可能なら AI 生成を使います。失敗時はローカル stylize にフォールバック。'
-          : 'APIキー未設定のため、ローカル stylize でちびキャラ化します（製品感のあるMVP経路）。'}
+          : 'APIキー未設定のため、ローカル stylize で Memoji 風アバター化します（製品感のあるMVP経路）。'}
       </Text>
 
       <View style={styles.preview}>

@@ -5,7 +5,7 @@ import type { CharacterPalette } from '@/types/character';
  * - If EXPO_PUBLIC_OPENAI_API_KEY (or EXPO_PUBLIC_IMAGE_API_KEY) is set, call a
  *   real image stylization endpoint.
  * - Otherwise, produce a deterministic local palette + keep the source image as
- *   a soft "stylized" face for the chibi body.
+ *   a soft "stylized" face for the Memoji-like body.
  */
 
 const OPENAI_KEY = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
@@ -77,7 +77,7 @@ async function generateWithOpenAI(imageUri: string): Promise<GenerationResult | 
       body: JSON.stringify({
         model: 'gpt-image-1',
         prompt:
-          'Cute chibi Tamagotchi-style personal avatar, soft mint and coral colors, round face, friendly expression, clean flat illustration, transparent background vibe',
+          'Soft Apple Memoji style personal avatar, proportional human figure not chibi, gentle 3D shading, friendly expression, soft mint and coral accents, clean stylized look',
         size: '1024x1024',
         n: 1,
       }),
@@ -120,7 +120,7 @@ async function generateWithCustomApi(imageUri: string): Promise<GenerationResult
       },
       body: JSON.stringify({
         imageUri,
-        style: 'chibi-tamagotchi',
+        style: 'memoji-avatar',
       }),
     });
     if (!response.ok) return null;
