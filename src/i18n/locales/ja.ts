@@ -167,7 +167,21 @@ export const ja = {
   'shopping.geoStub': '位置連動は準備中（設定だけ保存）',
 
   'shop.title': 'Shop',
-  'shop.subtitle': '着せ替えと部屋のテーマ',
+  'shop.subtitle': '着せ替え・部屋・ウィッシュリスト',
+
+  'wishlist.title': 'ウィッシュリスト',
+  'wishlist.subtitle': 'スクレイパーなしのモック値下げチェック',
+  'wishlist.checkPrices': '価格をチェック',
+  'wishlist.checking': 'チェック中…',
+  'wishlist.cheaper': 'おトク',
+  'wishlist.dropBanner': '{count} 件値下がりしたよ',
+  'wishlist.dropTip': '「{name}」が {from} → {to} 円に',
+  'wishlist.dismiss': 'とじる',
+  'wishlist.item.mug': 'オービットマグ',
+  'wishlist.item.lamp': 'デスクランプ',
+  'wishlist.item.plant': 'ミニ観葉',
+  'wishlist.store.orbit': 'Orbit Store',
+  'wishlist.store.atelier': 'Atelier Lane',
 
   'me.title': 'Me',
   'me.subtitle': 'プロフィール・キャラ・設定',
@@ -351,6 +365,7 @@ export const ja = {
   'tips.calendarBusy': '今日は予定が多め。無理しないでね。',
   'tips.calendarCalm': '今日の予定はすっきり。ゆっくりいこう。',
   'tips.calendarNormal': '今日もほどよいペースでいこう。',
+  'tips.priceDrop': '「{name}」が {from} → {to} 円になったよ。',
 
   'lifeStubs.title': 'ライフ拡張（スタブ）',
   'lifeStubs.subtitle': '外部 API なしのローカル仮説・プレースホルダ',

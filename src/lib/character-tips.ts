@@ -23,6 +23,8 @@ type TipInput = {
   unreadDigest?: { count: number; minutes: number; title: string } | null;
   /** Today’s calendar event count → morning busy tip. */
   calendarBusy?: 'calm' | 'normal' | 'busy' | null;
+  /** Wishlist price-drop tip. */
+  priceDrop?: { name: string; from: string; to: string } | null;
 };
 
 /** Lightweight in-app tips as a stepping stone toward push notifications. */
@@ -125,6 +127,15 @@ export function buildCharacterTips(input: TipInput): CharacterTip[] {
         minutes: input.unreadDigest.minutes,
         title: input.unreadDigest.title,
       },
+    });
+  }
+
+  // Fresh price drops win the speech bubble over quieter tips.
+  if (input.priceDrop) {
+    tips.unshift({
+      id: 'price-drop',
+      key: 'tips.priceDrop',
+      vars: input.priceDrop,
     });
   }
 

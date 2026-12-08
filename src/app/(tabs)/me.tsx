@@ -49,26 +49,48 @@ export default function MeScreen() {
             <View style={{ gap: theme.spacing.sm }}>
               <ThemedText typo="title">{t('me.theme')}</ThemedText>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}>
-                {themes.map((pack) => (
-                  <Pressable
-                    key={pack.id}
-                    onPress={() => setThemeId(pack.id)}
-                    style={{
-                      paddingHorizontal: theme.spacing.sm + 2,
-                      paddingVertical: 8,
-                      borderRadius: theme.radii.pill,
-                      backgroundColor:
-                        pack.id === themeId ? theme.colors.primarySoft : theme.colors.surfaceMuted,
-                      borderWidth: 1,
-                      borderColor: pack.id === themeId ? theme.colors.primary : theme.colors.border,
-                    }}
-                  >
-                    <ThemedText typo="caption">
-                      {t(pack.labelKey)}
-                      {pack.incomplete ? ` · ${t('theme.incomplete')}` : ''}
-                    </ThemedText>
-                  </Pressable>
-                ))}
+                {themes.map((pack) => {
+                  const selected = pack.id === themeId;
+                  return (
+                    <Pressable
+                      key={pack.id}
+                      onPress={() => setThemeId(pack.id)}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 8,
+                        paddingHorizontal: theme.spacing.sm + 2,
+                        paddingVertical: 8,
+                        borderRadius: theme.radii.md,
+                        backgroundColor: selected
+                          ? theme.colors.primarySoft
+                          : theme.colors.surfaceMuted,
+                        borderWidth: 1,
+                        borderColor: selected ? theme.colors.primary : theme.colors.border,
+                      }}
+                    >
+                      <View style={{ flexDirection: 'row', gap: 3 }}>
+                        {[pack.colors.primary, pack.colors.accent, pack.colors.bg].map((c) => (
+                          <View
+                            key={`${pack.id}-${c}`}
+                            style={{
+                              width: 10,
+                              height: 10,
+                              borderRadius: pack.radii.sm,
+                              backgroundColor: c,
+                              borderWidth: 1,
+                              borderColor: theme.colors.border,
+                            }}
+                          />
+                        ))}
+                      </View>
+                      <ThemedText typo="caption">
+                        {t(pack.labelKey)}
+                        {pack.incomplete ? ` · ${t('theme.incomplete')}` : ''}
+                      </ThemedText>
+                    </Pressable>
+                  );
+                })}
               </View>
             </View>
           </Card>

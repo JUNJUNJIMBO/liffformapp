@@ -169,7 +169,21 @@ export const en: Messages = {
   'shopping.geoStub': 'Geo notify coming later (preference saved)',
 
   'shop.title': 'Shop',
-  'shop.subtitle': 'Outfits and room themes',
+  'shop.subtitle': 'Outfits, room, and wishlist',
+
+  'wishlist.title': 'Wishlist',
+  'wishlist.subtitle': 'Mock price check — no scrapers',
+  'wishlist.checkPrices': 'Check prices',
+  'wishlist.checking': 'Checking…',
+  'wishlist.cheaper': 'Deal',
+  'wishlist.dropBanner': '{count} item(s) got cheaper',
+  'wishlist.dropTip': '“{name}” {from} → {to}',
+  'wishlist.dismiss': 'Dismiss',
+  'wishlist.item.mug': 'Orbit mug',
+  'wishlist.item.lamp': 'Desk lamp',
+  'wishlist.item.plant': 'Mini plant',
+  'wishlist.store.orbit': 'Orbit Store',
+  'wishlist.store.atelier': 'Atelier Lane',
 
   'me.title': 'Me',
   'me.subtitle': 'Profile, character, settings',
@@ -353,6 +367,7 @@ export const en: Messages = {
   'tips.calendarBusy': 'A fuller calendar today — take it easy.',
   'tips.calendarCalm': 'A quiet calendar day. Soft pace is fine.',
   'tips.calendarNormal': 'A balanced day on the calendar.',
+  'tips.priceDrop': '“{name}” dropped from {from} to {to}.',
 
   'lifeStubs.title': 'Life extensions (stubs)',
   'lifeStubs.subtitle': 'Local heuristics & placeholders — no heavy APIs',

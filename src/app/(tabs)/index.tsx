@@ -20,6 +20,7 @@ import { useLibrary } from '@/context/LibraryContext';
 import { useStreak } from '@/context/StreakContext';
 import { useSubscriptions } from '@/context/SubscriptionContext';
 import { useVitality } from '@/context/VitalityContext';
+import { useWishlist } from '@/context/WishlistContext';
 import { UnreadDigestCard } from '@/components/library/UnreadDigestCard';
 import {
   DUMMY_MISSIONS_DONE,
@@ -54,6 +55,7 @@ export default function HomeScreen() {
   const { digest, unread } = useLibrary();
   const { meals, mealGoal, water, waterGoal, feedMeal, feedWater } = useCareLog();
   const { events: calEvents, ready: calReady } = useCalendar();
+  const { lastDrops } = useWishlist();
   const [todos, setTodos] = useState<HomeTodo[]>(DUMMY_TODOS);
   const [mood, setMood] = useState<HomeMood>('great');
   const [tappedUntil, setTappedUntil] = useState(0);
@@ -67,6 +69,16 @@ export default function HomeScreen() {
     if (!calReady) return null;
     return busyStateFromEventCount(occurrencesForDay(calEvents, toDayKey()).length);
   }, [calReady, calEvents]);
+
+  const priceDrop = useMemo(() => {
+    const top = lastDrops[0];
+    if (!top) return null;
+    return {
+      name: t(top.titleKey),
+      from: top.from.toLocaleString(),
+      to: top.to.toLocaleString(),
+    };
+  }, [lastDrops, t]);
 
   const tips = useMemo(
     () =>
@@ -83,6 +95,7 @@ export default function HomeScreen() {
           ? { count: unread.length, minutes: digest.minutes, title: digest.title }
           : null,
         calendarBusy,
+        priceDrop,
       }),
     [
       calendarBusy,
@@ -91,6 +104,7 @@ export default function HomeScreen() {
       dueTomorrow,
       loginStreak,
       mood,
+      priceDrop,
       todayEntry?.mood,
       todoStreak,
       unfinished,

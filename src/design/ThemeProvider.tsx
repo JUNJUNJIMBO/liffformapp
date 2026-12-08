@@ -10,6 +10,11 @@ import {
   NotoSansJP_500Medium,
   NotoSansJP_700Bold,
 } from '@expo-google-fonts/noto-sans-jp';
+import {
+  Nunito_400Regular,
+  Nunito_600SemiBold,
+  Nunito_700Bold,
+} from '@expo-google-fonts/nunito';
 import { useFonts } from 'expo-font';
 import {
   createContext,
@@ -49,6 +54,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     NotoSansJP_400Regular,
     NotoSansJP_500Medium,
     NotoSansJP_700Bold,
+    Nunito_400Regular,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
   });
 
   useEffect(() => {

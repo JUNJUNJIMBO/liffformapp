@@ -1,9 +1,9 @@
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
+import { WishlistSection } from '@/components/shop/WishlistSection';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useTheme } from '@/design/ThemeProvider';
@@ -15,21 +15,27 @@ export default function ShopScreen() {
 
   return (
     <PatternBackdrop>
-      <SafeAreaView style={{ flex: 1, padding: theme.spacing.lg }} edges={['top']}>
-        <View style={{ gap: theme.spacing.md }}>
-          <ThemedText typo="greeting">{t('shop.title')}</ThemedText>
-          <ThemedText typo="subtitle" color="secondary">
-            {t('shop.subtitle')}
-          </ThemedText>
-          <Card>
-            <View style={{ gap: theme.spacing.md }}>
-              <ThemedText typo="body" color="secondary">
-                {t('common.comingSoon')}
-              </ThemedText>
-              <Button label={t('home.dressUp')} onPress={() => router.push('/dress-up')} />
-            </View>
-          </Card>
-        </View>
+      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+        <ScrollView
+          contentContainerStyle={{
+            padding: theme.spacing.lg,
+            paddingBottom: theme.spacing.xxl + 78,
+            gap: theme.spacing.md,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={{ gap: 4 }}>
+            <ThemedText typo="greeting">{t('shop.title')}</ThemedText>
+            <ThemedText typo="subtitle" color="secondary">
+              {t('shop.subtitle')}
+            </ThemedText>
+          </View>
+
+          <WishlistSection />
+
+          <Button label={t('home.dressUp')} onPress={() => router.push('/dress-up')} />
+          <Button label={t('home.editRoom')} onPress={() => router.push('/edit-room')} />
+        </ScrollView>
       </SafeAreaView>
     </PatternBackdrop>
   );

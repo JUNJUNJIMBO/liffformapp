@@ -22,6 +22,7 @@ import { StreakProvider } from '@/context/StreakContext';
 import { SubscriptionProvider } from '@/context/SubscriptionContext';
 import { VaultProvider } from '@/context/VaultContext';
 import { VitalityProvider } from '@/context/VitalityContext';
+import { WishlistProvider } from '@/context/WishlistContext';
 import { ThemeProvider, useTheme } from '@/design/ThemeProvider';
 import { I18nProvider, useI18n } from '@/i18n';
 
@@ -109,7 +110,9 @@ export default function RootLayout() {
                                           <ActivityHistoryProvider>
                                             <CalendarProvider>
                                               <CalendarDecorProvider>
-                                                <RootNavigation />
+                                                <WishlistProvider>
+                                                  <RootNavigation />
+                                                </WishlistProvider>
                                               </CalendarDecorProvider>
                                             </CalendarProvider>
                                           </ActivityHistoryProvider>
