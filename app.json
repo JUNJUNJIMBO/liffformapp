@@ -74,12 +74,15 @@
             "NSExtensionActivationSupportsText": true
           },
           "iosShareExtensionName": "LITTLE ORBIT Share",
-          "androidIntentFilters": ["text/*"],
+          "androidIntentFilters": [
+            "text/*"
+          ],
           "androidMainActivityAttributes": {
             "android:launchMode": "singleTask"
           }
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true
