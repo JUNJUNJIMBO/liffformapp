@@ -5,6 +5,8 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { CalendarDecorProvider } from '@/calendar/store/CalendarDecorContext';
+import { CalendarProvider } from '@/calendar/store/CalendarContext';
 import { ActivityHistoryProvider } from '@/context/ActivityHistoryContext';
 import { CareLogProvider } from '@/context/CareLogContext';
 import { CharacterProvider } from '@/context/CharacterContext';
@@ -105,7 +107,11 @@ export default function RootLayout() {
                                       <CareLogProvider>
                                         <SavingsProvider>
                                           <ActivityHistoryProvider>
-                                            <RootNavigation />
+                                            <CalendarProvider>
+                                              <CalendarDecorProvider>
+                                                <RootNavigation />
+                                              </CalendarDecorProvider>
+                                            </CalendarProvider>
                                           </ActivityHistoryProvider>
                                         </SavingsProvider>
                                       </CareLogProvider>

@@ -21,6 +21,8 @@ type TipInput = {
   subscriptionDueToday?: string | null;
   /** Unread saved-for-later digest suggestion. */
   unreadDigest?: { count: number; minutes: number; title: string } | null;
+  /** Today’s calendar event count → morning busy tip. */
+  calendarBusy?: 'calm' | 'normal' | 'busy' | null;
 };
 
 /** Lightweight in-app tips as a stepping stone toward push notifications. */
@@ -90,6 +92,14 @@ export function buildCharacterTips(input: TipInput): CharacterTip[] {
       id: 'vitality-tired',
       key: 'tips.vitalityTired',
     });
+  }
+
+  if (input.calendarBusy === 'busy') {
+    tips.unshift({ id: 'cal-busy', key: 'tips.calendarBusy' });
+  } else if (input.calendarBusy === 'calm') {
+    tips.unshift({ id: 'cal-calm', key: 'tips.calendarCalm' });
+  } else if (input.calendarBusy === 'normal') {
+    tips.unshift({ id: 'cal-normal', key: 'tips.calendarNormal' });
   }
 
   if (input.subscriptionDueTomorrow) {

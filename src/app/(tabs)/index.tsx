@@ -10,6 +10,10 @@ import { PiggyBankCard } from '@/components/home/PiggyBankCard';
 import { SavedContentSection } from '@/components/home/SavedContentSection';
 import { TodoCard } from '@/components/home/TodoCard';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
+import { useCalendar } from '@/calendar/store/CalendarContext';
+import { busyStateFromEventCount } from '@/calendar/utils/busyState';
+import { occurrencesForDay } from '@/calendar/utils/recurrence';
+import { toDayKey } from '@/calendar/utils/dates';
 import { useCareLog } from '@/context/CareLogContext';
 import { useDiary } from '@/context/DiaryContext';
 import { useLibrary } from '@/context/LibraryContext';
@@ -49,6 +53,7 @@ export default function HomeScreen() {
   const { dueTomorrow, dueToday } = useSubscriptions();
   const { digest, unread } = useLibrary();
   const { meals, mealGoal, water, waterGoal, feedMeal, feedWater } = useCareLog();
+  const { events: calEvents, ready: calReady } = useCalendar();
   const [todos, setTodos] = useState<HomeTodo[]>(DUMMY_TODOS);
   const [mood, setMood] = useState<HomeMood>('great');
   const [tappedUntil, setTappedUntil] = useState(0);
@@ -57,6 +62,11 @@ export default function HomeScreen() {
 
   const hour = useMemo(() => new Date().getHours(), []);
   const unfinished = todos.filter((x) => !x.done).length;
+
+  const calendarBusy = useMemo(() => {
+    if (!calReady) return null;
+    return busyStateFromEventCount(occurrencesForDay(calEvents, toDayKey()).length);
+  }, [calReady, calEvents]);
 
   const tips = useMemo(
     () =>
@@ -72,8 +82,10 @@ export default function HomeScreen() {
         unreadDigest: digest
           ? { count: unread.length, minutes: digest.minutes, title: digest.title }
           : null,
+        calendarBusy,
       }),
     [
+      calendarBusy,
       digest,
       dueToday,
       dueTomorrow,
