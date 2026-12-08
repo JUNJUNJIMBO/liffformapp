@@ -18,7 +18,8 @@
       "bundleIdentifier": "app.liffform.personal",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "写真からあなたのかわいいキャラを作るために、フォトライブラリへのアクセスが必要です。",
-        "NSCameraUsageDescription": "カメラで撮った写真からキャラを作るために、カメラへのアクセスが必要です。"
+        "NSCameraUsageDescription": "カメラで撮った写真からキャラを作るために、カメラへのアクセスが必要です。",
+        "NSMotionUsageDescription": "ミッションの歩数進捗のために、モーションとフィットネスデータへのアクセスが必要です。"
       }
     },
     "android": {
@@ -31,7 +32,8 @@
       },
       "permissions": [
         "android.permission.READ_MEDIA_IMAGES",
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.ACTIVITY_RECOGNITION"
       ],
       "predictiveBackGestureEnabled": false
     },

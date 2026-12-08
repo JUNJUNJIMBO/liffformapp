@@ -8,26 +8,38 @@ type Props = {
   items: WardrobeItem[];
   selectedId: string | null;
   onSelect: (id: string | null) => void;
+  /** When provided, locked items cannot be equipped. */
+  isUnlocked?: (id: string) => boolean;
 };
 
-export function WardrobeGrid({ title, items, selectedId, onSelect }: Props) {
+export function WardrobeGrid({ title, items, selectedId, onSelect, isUnlocked }: Props) {
   return (
     <View style={styles.section}>
       <Text style={styles.title}>{title}</Text>
       <View style={styles.grid}>
         {items.map((item) => {
+          const unlocked = isUnlocked ? isUnlocked(item.id) : true;
           const selected = selectedId === item.id;
           return (
             <Pressable
               key={item.id}
-              onPress={() => onSelect(selected ? null : item.id)}
-              style={[styles.item, selected && styles.itemSelected]}
+              onPress={() => {
+                if (!unlocked) return;
+                onSelect(selected ? null : item.id);
+              }}
+              style={[
+                styles.item,
+                selected && styles.itemSelected,
+                !unlocked && styles.itemLocked,
+              ]}
               accessibilityRole="button"
-              accessibilityState={{ selected }}
+              accessibilityState={{ selected, disabled: !unlocked }}
             >
               <View style={[styles.swatch, { backgroundColor: item.fill }]} />
               <Text style={styles.label}>{item.name}</Text>
-              <Text style={styles.hint}>{selected ? '装備中' : '装備する'}</Text>
+              <Text style={styles.hint}>
+                {!unlocked ? 'ロック中' : selected ? '装備中' : '装備する'}
+              </Text>
             </Pressable>
           );
         })}
@@ -64,6 +76,9 @@ const styles = StyleSheet.create({
   itemSelected: {
     borderColor: colors.ink,
     borderWidth: 1.5,
+  },
+  itemLocked: {
+    opacity: 0.45,
   },
   swatch: {
     height: 44,

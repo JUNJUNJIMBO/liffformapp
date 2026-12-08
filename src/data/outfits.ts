@@ -1,76 +1,100 @@
 import type { WardrobeItem } from '@/types/character';
 
+/** Always available from the start. */
+export const STARTER_UNLOCKED_IDS = [
+  'outfit-tee',
+  'outfit-hoodie',
+  'acc-cap',
+  'acc-glasses',
+] as const;
+
 export const WARDROBE: WardrobeItem[] = [
   {
     id: 'outfit-tee',
-    name: 'ミントT',
+    name: 'シンプル Tee',
     slot: 'outfit',
-    accent: '#3E8F74',
-    fill: '#7BC4A8',
+    accent: '#E5E5E5',
+    fill: '#FAFAFA',
     emoji: '👕',
   },
   {
     id: 'outfit-hoodie',
-    name: 'コーラルパーカー',
+    name: 'フーディ',
     slot: 'outfit',
-    accent: '#C45A3C',
-    fill: '#E8896B',
+    accent: '#D4D4D4',
+    fill: '#F5F5F5',
     emoji: '🧥',
   },
   {
     id: 'outfit-formal',
-    name: 'ナイトスーツ',
+    name: 'フォーマル',
     slot: 'outfit',
-    accent: '#243447',
-    fill: '#3A5168',
-    emoji: '🤵',
+    accent: '#404040',
+    fill: '#737373',
+    emoji: '👔',
   },
   {
     id: 'outfit-pj',
-    name: 'おやすみパジャマ',
+    name: 'ルームウェア',
     slot: 'outfit',
-    accent: '#6B7FD7',
-    fill: '#A8B6F0',
+    accent: '#A3A3A3',
+    fill: '#E5E5E5',
     emoji: '🛌',
   },
   {
+    id: 'outfit-sport',
+    name: 'スポーツ',
+    slot: 'outfit',
+    accent: '#525252',
+    fill: '#D4D4D4',
+    emoji: '🏃',
+  },
+  {
     id: 'acc-cap',
-    name: 'サニーキャップ',
+    name: 'キャップ',
     slot: 'accessory',
-    accent: '#E0A100',
-    fill: '#F5C84C',
+    accent: '#0A0A0A',
+    fill: '#404040',
     emoji: '🧢',
   },
   {
     id: 'acc-glasses',
-    name: 'ラウンドメガネ',
+    name: 'グラス',
     slot: 'accessory',
-    accent: '#1F2A2E',
-    fill: '#7BC4A8',
-    emoji: '👓',
+    accent: '#262626',
+    fill: '#A3A3A3',
+    emoji: '🕶️',
   },
   {
     id: 'acc-scarf',
-    name: 'ふんわりマフラー',
+    name: 'スカーフ',
     slot: 'accessory',
-    accent: '#C45A3C',
-    fill: '#F0A090',
+    accent: '#737373',
+    fill: '#E5E5E5',
     emoji: '🧣',
   },
   {
     id: 'acc-headphones',
-    name: 'スタジオヘッドホン',
+    name: 'ヘッドフォン',
     slot: 'accessory',
-    accent: '#243447',
-    fill: '#E8896B',
+    accent: '#171717',
+    fill: '#525252',
     emoji: '🎧',
   },
 ];
 
-export const OUTFITS = WARDROBE.filter((item) => item.slot === 'outfit');
-export const ACCESSORIES = WARDROBE.filter((item) => item.slot === 'accessory');
+export function getWardrobeItem(id: string | null | undefined): WardrobeItem | undefined {
+  if (!id) return undefined;
+  return WARDROBE.find((item) => item.id === id);
+}
 
-export function getWardrobeItem(id: string | null | undefined) {
-  if (!id) return null;
-  return WARDROBE.find((item) => item.id === id) ?? null;
+export function wardrobeBySlot(slot: WardrobeItem['slot']): WardrobeItem[] {
+  return WARDROBE.filter((item) => item.slot === slot);
+}
+
+export const OUTFITS = wardrobeBySlot('outfit');
+export const ACCESSORIES = wardrobeBySlot('accessory');
+
+export function isStarterItem(id: string): boolean {
+  return (STARTER_UNLOCKED_IDS as readonly string[]).includes(id);
 }

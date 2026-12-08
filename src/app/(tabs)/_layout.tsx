@@ -43,6 +43,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="todos"
+        options={{
+          title: 'ToDo',
+          tabBarIcon: () => null,
+          tabBarLabel: ({ focused }) => <TabLabel label="ToDo" focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
         name="saves"
         options={{
           title: '保存',
