@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Redirect, Stack, useSegments } from 'expo-router';
 import { ShareIntentProvider } from 'expo-share-intent';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, Platform, View } from 'react-native';
@@ -13,6 +13,7 @@ import { CharacterProvider } from '@/context/CharacterContext';
 import { DiaryProvider } from '@/context/DiaryContext';
 import { LibraryProvider } from '@/context/LibraryContext';
 import { LoyaltyProvider } from '@/context/LoyaltyContext';
+import { OnboardingProvider, useOnboarding } from '@/context/OnboardingContext';
 import { ProgressProvider } from '@/context/ProgressContext';
 import { RecurringProvider } from '@/context/RecurringContext';
 import { RoomDecorProvider } from '@/context/RoomDecorContext';
@@ -29,8 +30,10 @@ import { I18nProvider, useI18n } from '@/i18n';
 function RootNavigation() {
   const { theme, fontsReady } = useTheme();
   const { t } = useI18n();
+  const { ready: onboardingReady, completed } = useOnboarding();
+  const segments = useSegments();
 
-  if (!fontsReady) {
+  if (!fontsReady || !onboardingReady) {
     return (
       <View
         style={{
@@ -45,8 +48,11 @@ function RootNavigation() {
     );
   }
 
+  const onOnboarding = segments[0] === 'onboarding';
+
   return (
     <>
+      {!completed && !onOnboarding ? <Redirect href="/onboarding" /> : null}
       <StatusBar style={theme.id === 'dark' || theme.id === 'pixel' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -63,9 +69,11 @@ function RootNavigation() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="create" options={{ title: t('create.title') }} />
         <Stack.Screen name="dress-up" options={{ title: t('dressup.title') }} />
         <Stack.Screen name="edit-room" options={{ title: t('room.title') }} />
+        <Stack.Screen name="legal/[doc]" options={{ title: t('legal.title') }} />
         <Stack.Screen
           name="shareintent"
           options={{
@@ -93,43 +101,45 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <ThemeProvider>
             <I18nProvider>
-              <CharacterProvider>
-                <ProgressProvider>
-                  <VitalityProvider>
-                    <StreakProvider>
-                      <DiaryProvider>
-                        <SavesProvider>
-                          <LibraryProvider>
-                            <RoomDecorProvider>
-                              <VaultProvider>
-                                <RecurringProvider>
-                                  <SubscriptionProvider>
-                                    <LoyaltyProvider>
-                                      <CareLogProvider>
-                                        <SavingsProvider>
-                                          <ActivityHistoryProvider>
-                                            <CalendarProvider>
-                                              <CalendarDecorProvider>
-                                                <WishlistProvider>
-                                                  <RootNavigation />
-                                                </WishlistProvider>
-                                              </CalendarDecorProvider>
-                                            </CalendarProvider>
-                                          </ActivityHistoryProvider>
-                                        </SavingsProvider>
-                                      </CareLogProvider>
-                                    </LoyaltyProvider>
-                                  </SubscriptionProvider>
-                                </RecurringProvider>
-                              </VaultProvider>
-                            </RoomDecorProvider>
-                          </LibraryProvider>
-                        </SavesProvider>
-                      </DiaryProvider>
-                    </StreakProvider>
-                  </VitalityProvider>
-                </ProgressProvider>
-              </CharacterProvider>
+              <OnboardingProvider>
+                <CharacterProvider>
+                  <ProgressProvider>
+                    <VitalityProvider>
+                      <StreakProvider>
+                        <DiaryProvider>
+                          <SavesProvider>
+                            <LibraryProvider>
+                              <RoomDecorProvider>
+                                <VaultProvider>
+                                  <RecurringProvider>
+                                    <SubscriptionProvider>
+                                      <LoyaltyProvider>
+                                        <CareLogProvider>
+                                          <SavingsProvider>
+                                            <ActivityHistoryProvider>
+                                              <CalendarProvider>
+                                                <CalendarDecorProvider>
+                                                  <WishlistProvider>
+                                                    <RootNavigation />
+                                                  </WishlistProvider>
+                                                </CalendarDecorProvider>
+                                              </CalendarProvider>
+                                            </ActivityHistoryProvider>
+                                          </SavingsProvider>
+                                        </CareLogProvider>
+                                      </LoyaltyProvider>
+                                    </SubscriptionProvider>
+                                  </RecurringProvider>
+                                </VaultProvider>
+                              </RoomDecorProvider>
+                            </LibraryProvider>
+                          </SavesProvider>
+                        </DiaryProvider>
+                      </StreakProvider>
+                    </VitalityProvider>
+                  </ProgressProvider>
+                </CharacterProvider>
+              </OnboardingProvider>
             </I18nProvider>
           </ThemeProvider>
         </SafeAreaProvider>

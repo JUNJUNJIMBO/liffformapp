@@ -10,12 +10,14 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
+import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
 
 export default function MeScreen() {
   const { theme, themeId, setThemeId, themes } = useTheme();
   const { t, locale, toggleLocale } = useI18n();
+  const { reset } = useOnboarding();
 
   return (
     <PatternBackdrop>
@@ -92,6 +94,29 @@ export default function MeScreen() {
                   );
                 })}
               </View>
+            </View>
+          </Card>
+
+          <Card>
+            <View style={{ gap: theme.spacing.sm }}>
+              <ThemedText typo="title">{t('legal.section')}</ThemedText>
+              <Button
+                label={t('legal.privacy')}
+                variant="secondary"
+                onPress={() => router.push('/legal/privacy')}
+              />
+              <Button
+                label={t('legal.terms')}
+                variant="secondary"
+                onPress={() => router.push('/legal/terms')}
+              />
+              <Button
+                label={t('onboarding.replay')}
+                variant="ghost"
+                onPress={() => {
+                  void reset().then(() => router.replace('/onboarding'));
+                }}
+              />
             </View>
           </Card>
 
