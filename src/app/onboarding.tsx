@@ -147,14 +147,23 @@ export default function OnboardingScreen() {
             </View>
 
             {step === 0 ? (
-              <Button label={t('onboarding.next')} onPress={() => setStep(1)} />
+              <Button
+                label={t('onboarding.next')}
+                accessibilityLabel={t('a11y.onboardingNext')}
+                onPress={() => setStep(1)}
+              />
             ) : null}
 
             {step === 1 ? (
               <>
-                <Button label={t('onboarding.createCta')} onPress={() => void goCreate()} />
+                <Button
+                  label={t('onboarding.createCta')}
+                  accessibilityLabel={t('a11y.onboardingCreate')}
+                  onPress={() => void goCreate()}
+                />
                 <Button
                   label={t('onboarding.skipCreate')}
+                  accessibilityLabel={t('a11y.onboardingSkipCreate')}
                   variant="ghost"
                   onPress={() => setStep(2)}
                 />
@@ -162,17 +171,31 @@ export default function OnboardingScreen() {
             ) : null}
 
             {step === 2 ? (
-              <Button label={t('onboarding.enterHome')} onPress={() => void finishToHome()} />
+              <Button
+                label={t('onboarding.enterHome')}
+                accessibilityLabel={t('a11y.onboardingEnterHome')}
+                onPress={() => void finishToHome()}
+              />
             ) : null}
 
             {step > 0 ? (
-              <Pressable onPress={() => setStep((s) => (s > 0 ? ((s - 1) as Step) : s))} hitSlop={8}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('a11y.onboardingBack')}
+                onPress={() => setStep((s) => (s > 0 ? ((s - 1) as Step) : s))}
+                hitSlop={8}
+              >
                 <ThemedText typo="caption" color="tertiary" style={{ textAlign: 'center' }}>
                   {t('onboarding.back')}
                 </ThemedText>
               </Pressable>
             ) : (
-              <Pressable onPress={() => void finishToHome()} hitSlop={8}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('a11y.onboardingSkipAll')}
+                onPress={() => void finishToHome()}
+                hitSlop={8}
+              >
                 <ThemedText typo="caption" color="tertiary" style={{ textAlign: 'center' }}>
                   {t('onboarding.skipAll')}
                 </ThemedText>

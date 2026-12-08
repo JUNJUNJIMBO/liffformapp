@@ -57,7 +57,8 @@ export function BottomNavigation({ state, descriptors, navigateToTab }: Props) {
           return (
             <Pressable
               key={route.key}
-              accessibilityRole="button"
+              accessibilityRole="tab"
+              accessibilityLabel={typeof label === 'string' ? label : String(label)}
               accessibilityState={focused ? { selected: true } : {}}
               onPress={() => {
                 if (!focused) navigateToTab(route.key);

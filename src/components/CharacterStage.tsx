@@ -11,6 +11,8 @@ import {
 
 import { IdleCharacter, type CharacterPose } from '@/components/IdleCharacter';
 import { useTheme } from '@/design/ThemeProvider';
+import { useReduceMotion } from '@/hooks/useReduceMotion';
+import { useI18n } from '@/i18n';
 import type { CharacterProfile } from '@/types/character';
 import type { VitalityBand } from '@/types/vitality';
 
@@ -48,22 +50,25 @@ export function CharacterStage({
   moodLabel,
 }: Props) {
   const { theme } = useTheme();
+  const { t } = useI18n();
+  const reduceMotion = useReduceMotion();
   const figureSize = compact ? 160 : interactive ? 236 : 220;
   const walkRange = compact ? 36 : vitalityBand === 'tired' ? 52 : 88;
   const useNativeDriver = Platform.OS !== 'web';
   const x = useRef(new Animated.Value(0)).current;
   const facingRef = useRef<Facing>('right');
   const [facing, setFacing] = useState<Facing>('right');
-  const [pose, setPose] = useState<CharacterPose>(interactive ? 'walk' : 'idle');
+  const [pose, setPose] = useState<CharacterPose>(interactive && !reduceMotion ? 'walk' : 'idle');
   const walkAnim = useRef<Animated.CompositeAnimation | null>(null);
   const reactionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const happyLock = useRef(false);
   const lastCelebrate = useRef(0);
 
   useEffect(() => {
-    if (!interactive) {
-      setPose('idle');
+    if (!interactive || reduceMotion) {
+      setPose(reduceMotion ? 'idle' : 'idle');
       x.setValue(0);
+      walkAnim.current?.stop();
       return;
     }
 
@@ -146,7 +151,7 @@ export function CharacterStage({
       x.removeListener(id);
       x.stopAnimation();
     };
-  }, [interactive, useNativeDriver, walkRange, x, vitalityBand]);
+  }, [interactive, reduceMotion, useNativeDriver, walkRange, x, vitalityBand]);
 
   // ToDo / recover celebrate → happy hop
   useEffect(() => {
@@ -236,6 +241,8 @@ export function CharacterStage({
         disabled={!interactive}
         style={{ width: '100%', height: figureSize + 8, alignItems: 'center', justifyContent: 'flex-end' }}
         accessibilityRole={interactive ? 'button' : undefined}
+        accessibilityLabel={interactive ? t('a11y.character') : undefined}
+        accessibilityHint={interactive ? t('a11y.characterHint') : undefined}
       >
         <Animated.View style={{ transform: [{ translateX: interactive ? x : 0 }] }}>
           <IdleCharacter

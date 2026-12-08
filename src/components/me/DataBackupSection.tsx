@@ -73,12 +73,16 @@ export function DataBackupSection() {
         </ThemedText>
         <Button
           label={busy ? t('backup.working') : t('backup.export')}
+          accessibilityLabel={t('a11y.backupExport')}
+          accessibilityHint={t('a11y.backupExportHint')}
           variant="secondary"
           disabled={busy}
           onPress={() => void onExport()}
         />
         <Button
           label={busy ? t('backup.working') : t('backup.import')}
+          accessibilityLabel={t('a11y.backupImport')}
+          accessibilityHint={t('a11y.backupImportHint')}
           variant="ghost"
           disabled={busy}
           onPress={onImport}

@@ -25,6 +25,7 @@ export function Button({ label, variant = 'primary', disabled, style, ...rest }:
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={typeof rest.accessibilityLabel === 'string' ? rest.accessibilityLabel : label}
       disabled={disabled}
       style={({ pressed }) => [
         {
