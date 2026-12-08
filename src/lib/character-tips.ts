@@ -19,6 +19,8 @@ type TipInput = {
   subscriptionDueTomorrow?: string | null;
   /** Subscription due today. */
   subscriptionDueToday?: string | null;
+  /** Unread saved-for-later digest suggestion. */
+  unreadDigest?: { count: number; minutes: number; title: string } | null;
 };
 
 /** Lightweight in-app tips as a stepping stone toward push notifications. */
@@ -101,6 +103,18 @@ export function buildCharacterTips(input: TipInput): CharacterTip[] {
       id: 'sub-today',
       key: 'tips.subToday',
       vars: { name: input.subscriptionDueToday },
+    });
+  }
+
+  if (input.unreadDigest && input.unreadDigest.count > 0) {
+    tips.unshift({
+      id: 'unread-digest',
+      key: 'tips.unreadDigest',
+      vars: {
+        count: input.unreadDigest.count,
+        minutes: input.unreadDigest.minutes,
+        title: input.unreadDigest.title,
+      },
     });
   }
 

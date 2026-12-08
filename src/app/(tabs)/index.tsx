@@ -9,9 +9,11 @@ import { SavedContentSection } from '@/components/home/SavedContentSection';
 import { TodoCard } from '@/components/home/TodoCard';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { useDiary } from '@/context/DiaryContext';
+import { useLibrary } from '@/context/LibraryContext';
 import { useStreak } from '@/context/StreakContext';
 import { useSubscriptions } from '@/context/SubscriptionContext';
 import { useVitality } from '@/context/VitalityContext';
+import { UnreadDigestCard } from '@/components/library/UnreadDigestCard';
 import {
   DUMMY_MISSIONS_DONE,
   DUMMY_MISSIONS_TOTAL,
@@ -42,6 +44,7 @@ export default function HomeScreen() {
   const { vitality } = useVitality();
   const { todayEntry } = useDiary();
   const { dueTomorrow, dueToday } = useSubscriptions();
+  const { digest, unread } = useLibrary();
   const [todos, setTodos] = useState<HomeTodo[]>(DUMMY_TODOS);
   const [mood, setMood] = useState<HomeMood>('great');
   const [tappedUntil, setTappedUntil] = useState(0);
@@ -61,8 +64,12 @@ export default function HomeScreen() {
         unfinishedTodos: unfinished,
         subscriptionDueTomorrow: dueTomorrow[0]?.name ?? null,
         subscriptionDueToday: dueToday[0]?.name ?? null,
+        unreadDigest: digest
+          ? { count: unread.length, minutes: digest.minutes, title: digest.title }
+          : null,
       }),
     [
+      digest,
       dueToday,
       dueTomorrow,
       loginStreak,
@@ -70,6 +77,7 @@ export default function HomeScreen() {
       todayEntry?.mood,
       todoStreak,
       unfinished,
+      unread.length,
       vitality.band,
       vitality.lowActivity,
     ],
@@ -138,6 +146,8 @@ export default function HomeScreen() {
             missionsTotal={DUMMY_MISSIONS_TOTAL}
             onTapCharacter={() => setTappedUntil(Date.now() + 3500)}
           />
+
+          <UnreadDigestCard />
 
           <SavedContentSection items={DUMMY_SAVED} />
 
