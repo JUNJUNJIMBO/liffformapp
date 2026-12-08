@@ -74,7 +74,7 @@ export default function HomeScreen() {
     const top = lastDrops[0];
     if (!top) return null;
     return {
-      name: t(top.titleKey),
+      name: top.titleKey ? t(top.titleKey) : top.title,
       from: top.from.toLocaleString(),
       to: top.to.toLocaleString(),
     };

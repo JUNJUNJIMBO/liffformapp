@@ -98,6 +98,20 @@ export default function MeScreen() {
             </View>
           </Card>
 
+          <Card>
+            <View style={{ gap: theme.spacing.sm }}>
+              <ThemedText typo="title">{t('shopping.title')}</ThemedText>
+              <ThemedText typo="caption" color="secondary">
+                {t('shopping.entryBody')}
+              </ThemedText>
+              <Button
+                label={t('shopping.openRestock')}
+                variant="secondary"
+                onPress={() => router.push('/shopping')}
+              />
+            </View>
+          </Card>
+
           <DataBackupSection />
 
           <Card>

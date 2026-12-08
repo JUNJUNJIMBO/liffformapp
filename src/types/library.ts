@@ -12,10 +12,13 @@ export type LibraryItem = {
   ingredients?: string[];
 };
 
+export type ShoppingKind = 'restock' | 'recipe' | 'manual';
+
 export type ShoppingItem = {
   id: string;
   name: string;
   done: boolean;
+  kind?: ShoppingKind;
   fromRecipeId?: string;
   fromRecipeTitle?: string;
   createdAt: string;

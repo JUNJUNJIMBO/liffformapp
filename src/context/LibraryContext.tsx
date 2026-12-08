@@ -9,7 +9,7 @@ import {
 } from 'react';
 
 import { loadLibrary, pickDigestSuggestion, saveLibrary, unreadItems } from '@/lib/library-storage';
-import type { LibraryItem, ShoppingItem } from '@/types/library';
+import type { LibraryItem, ShoppingItem, ShoppingKind } from '@/types/library';
 
 type LibraryContextValue = {
   ready: boolean;
@@ -21,6 +21,7 @@ type LibraryContextValue = {
   markRead: (id: string) => void;
   markUnread: (id: string) => void;
   addIngredientsToShopping: (itemId: string) => number;
+  addShoppingItem: (name: string, kind?: ShoppingKind) => ShoppingItem | null;
   toggleShopping: (id: string) => void;
   removeShopping: (id: string) => void;
   clearDoneShopping: () => void;
@@ -102,6 +103,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           id: uid('shop'),
           name,
           done: false,
+          kind: 'recipe',
           fromRecipeId: recipe.id,
           fromRecipeTitle: recipe.title,
           createdAt: new Date().toISOString(),
@@ -117,6 +119,25 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       return added.length;
     },
     [items, persist, shopping],
+  );
+
+  const addShoppingItem = useCallback(
+    (name: string, kind: ShoppingKind = 'manual') => {
+      const trimmed = name.trim();
+      if (!trimmed) return null;
+      const exists = shopping.some((s) => s.name.toLowerCase() === trimmed.toLowerCase() && !s.done);
+      if (exists) return null;
+      const next: ShoppingItem = {
+        id: uid('shop'),
+        name: trimmed,
+        done: false,
+        kind,
+        createdAt: new Date().toISOString(),
+      };
+      persist({ shopping: [next, ...shopping] });
+      return next;
+    },
+    [persist, shopping],
   );
 
   const toggleShopping = useCallback(
@@ -160,6 +181,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       markRead,
       markUnread,
       addIngredientsToShopping,
+      addShoppingItem,
       toggleShopping,
       removeShopping,
       clearDoneShopping,
@@ -175,6 +197,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       markRead,
       markUnread,
       addIngredientsToShopping,
+      addShoppingItem,
       toggleShopping,
       removeShopping,
       clearDoneShopping,

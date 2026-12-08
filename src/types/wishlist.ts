@@ -1,20 +1,31 @@
+export type WishlistSeedTitleKey =
+  | 'wishlist.item.mug'
+  | 'wishlist.item.lamp'
+  | 'wishlist.item.plant';
+
+export type WishlistStoreKey = 'wishlist.store.orbit' | 'wishlist.store.atelier';
+
 export type WishlistItem = {
   id: string;
-  /** i18n key or plain title */
-  titleKey: 'wishlist.item.mug' | 'wishlist.item.lamp' | 'wishlist.item.plant';
-  storeKey: 'wishlist.store.orbit' | 'wishlist.store.atelier';
+  /** Display title (from URL heuristics or user). Seed items also set titleKey. */
+  title: string;
+  titleKey?: WishlistSeedTitleKey;
+  storeLabel: string;
+  storeKey?: WishlistStoreKey;
   currency: '¥';
   /** Last observed mock price */
   price: number;
   /** Previous mock price (for drop detection) */
   previousPrice: number;
-  urlHint: string;
+  /** Product / listing URL */
+  url: string;
   updatedAt: string;
 };
 
 export type PriceDropAlert = {
   itemId: string;
-  titleKey: WishlistItem['titleKey'];
+  title: string;
+  titleKey?: WishlistSeedTitleKey;
   from: number;
   to: number;
   at: string;

@@ -1,5 +1,6 @@
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 
 import { CalendarScreen } from '@/calendar/screens/CalendarScreen';
 import { LifeStubsSection } from '@/components/life/LifeStubsSection';
@@ -8,6 +9,8 @@ import { LoyaltyCardsSection } from '@/components/plans/LoyaltyCardsSection';
 import { RecurringSection } from '@/components/plans/RecurringSection';
 import { SubscriptionsSection } from '@/components/plans/SubscriptionsSection';
 import { VaultNotesSection } from '@/components/plans/VaultNotesSection';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
@@ -41,6 +44,20 @@ export default function PlansScreen() {
             body={t('plans.hubBody')}
             hint={t('plans.hubHint')}
           />
+
+          <Card>
+            <View style={{ gap: theme.spacing.sm }}>
+              <ThemedText typo="title">{t('shopping.title')}</ThemedText>
+              <ThemedText typo="caption" color="secondary">
+                {t('shopping.entryBody')}
+              </ThemedText>
+              <Button
+                label={t('shopping.openRestock')}
+                variant="secondary"
+                onPress={() => router.push('/shopping')}
+              />
+            </View>
+          </Card>
 
           <CalendarScreen />
           <SocialStubsSection />
