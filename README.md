@@ -2,13 +2,6 @@
 
 自分をたまごっちみたいなキャラとして育てるパーソナルアプリ（Expo / React Native）。
 
-この PR スライス: **キャラ生成＋着せ替え**。
-
-## 要件
-
-- Node.js 20+
-- Expo Go（実機）またはシミュレータ / Web
-
 ## セットアップ
 
 ```bash
@@ -16,30 +9,35 @@ npm install
 npx expo start
 ```
 
-- `i` … iOS シミュレータ
-- `a` … Android エミュレータ
-- `w` … Web（デモ確認向け）
-- QR を Expo Go で読み取り
+- `w` … Web（UI / 保存フローの確認）
+- 共有シートの実機確認は **開発ビルド必須**（Expo Go 不可）→ [docs/SHARE.md](./docs/SHARE.md)
 
-## 主な画面
+```bash
+npx expo prebuild --clean
+npx expo run:ios   # または run:android
+```
 
-1. **ホーム** — 待機モーション付きキャラ表示
-2. **キャラをつくる** — 写真 / イラスト選択 → stylize（または AI）
-3. **着せ替え** — 服装・アクセの着脱、AsyncStorage で永続化
+## 主な機能
+
+1. **ホーム** — キャラ全身・歩行 / リアクション（見た目は当面プレースホルダ）
+2. **キャラをつくる / 着せ替え**
+3. **保存** — URL 手入力・ペースト、**他アプリからの共有で保存**、アプリ内プレビュー
+
+## 共有で保存
+
+Instagram / X / Safari の共有シート → Liffform。  
+詳細・制限・テスト手順: [docs/SHARE.md](./docs/SHARE.md)
 
 ## AI 生成（任意）
 
-キーがあれば本物の生成を試します。未設定でもローカル stylize で製品らしい MVP になります。
-
 ```bash
 EXPO_PUBLIC_OPENAI_API_KEY=...
-# またはカスタム
-EXPO_PUBLIC_IMAGE_API_URL=...
-EXPO_PUBLIC_IMAGE_API_KEY=...
 ```
 
-## ストア向けメモ
+未設定でもローカル stylize で動きます。
+
+## ストア向け
 
 - Bundle ID: `app.liffform.personal`
-- `eas.json` に development / preview / production プロファイルあり
-- 写真・カメラ権限は `app.json` の config plugin で設定済み
+- `eas.json`（development / preview / production）
+- Share Extension / Intent は `expo-share-intent` plugin（`app.json`）

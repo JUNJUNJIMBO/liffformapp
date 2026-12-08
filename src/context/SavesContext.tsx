@@ -2,16 +2,29 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 
 import { loadSaves, saveSaves } from '@/lib/saves-storage';
 import { detectSource, normalizeUrl, titleFromUrl } from '@/lib/url';
-import type { SavedItem } from '@/types/saved';
+import type { SavedItem, SavedVia } from '@/types/saved';
+
+type AddOptions = {
+  note?: string;
+  via?: SavedVia;
+  title?: string;
+};
 
 type SavesContextValue = {
   items: SavedItem[];
   loading: boolean;
-  addFromUrl: (urlInput: string, note?: string) => Promise<SavedItem>;
+  addFromUrl: (urlInput: string, options?: AddOptions) => Promise<SavedItem>;
   remove: (id: string) => Promise<void>;
 };
 
 const SavesContext = createContext<SavesContextValue | null>(null);
+
+function migrateItem(raw: SavedItem): SavedItem {
+  return {
+    ...raw,
+    via: raw.via ?? 'manual',
+  };
+}
 
 export function SavesProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<SavedItem[]>([]);
@@ -22,7 +35,7 @@ export function SavesProvider({ children }: { children: ReactNode }) {
     (async () => {
       const stored = await loadSaves();
       if (mounted) {
-        setItems(stored);
+        setItems(stored.map(migrateItem));
         setLoading(false);
       }
     })();
@@ -37,7 +50,7 @@ export function SavesProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addFromUrl = useCallback(
-    async (urlInput: string, note?: string) => {
+    async (urlInput: string, options: AddOptions = {}) => {
       const url = normalizeUrl(urlInput);
       if (!url) {
         throw new Error('有効な URL を入力してください');
@@ -45,9 +58,10 @@ export function SavesProvider({ children }: { children: ReactNode }) {
       const item: SavedItem = {
         id: `save_${Date.now()}`,
         url,
-        title: titleFromUrl(url),
+        title: options.title?.trim() || titleFromUrl(url),
         source: detectSource(url),
-        note: note?.trim() || undefined,
+        via: options.via ?? 'manual',
+        note: options.note?.trim() || undefined,
         createdAt: new Date().toISOString(),
       };
       const next = [item, ...items.filter((existing) => existing.url !== url)];

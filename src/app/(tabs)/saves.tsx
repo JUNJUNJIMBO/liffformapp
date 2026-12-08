@@ -1,4 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -28,7 +29,7 @@ export default function SavesScreen() {
   async function onSave() {
     setBusy(true);
     try {
-      await addFromUrl(url);
+      await addFromUrl(url, { via: 'manual' });
       setUrl('');
     } catch (error) {
       Alert.alert('保存できません', error instanceof Error ? error.message : 'URL を確認してください');
@@ -42,11 +43,25 @@ export default function SavesScreen() {
     if (text) setUrl(text.trim());
   }
 
+  function simulateShare() {
+    const sample = 'https://www.instagram.com/p/liffform-share-demo/';
+    router.push({ pathname: '/shareintent', params: { url: sample } });
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.title}>保存</Text>
-        <Text style={styles.subtitle}>Instagram / X / Web のリンクをアプリ内で開きます</Text>
+        <Text style={styles.subtitle}>
+          手入力のほか、Instagram / X / Safari の「共有」から Liffform を選んでも追加できます
+        </Text>
+      </View>
+
+      <View style={styles.notice}>
+        <Text style={styles.noticeTitle}>共有で保存（MVP）</Text>
+        <Text style={styles.noticeBody}>
+          Instagram の「保存済み」コレクションを非公式スクレイピング／完全自動同期はしません。共有ボタン経由が製品方針です。
+        </Text>
       </View>
 
       <View style={styles.composer}>
@@ -62,8 +77,14 @@ export default function SavesScreen() {
         />
         <View style={styles.composerActions}>
           <Button label="ペースト" variant="secondary" onPress={onPaste} style={styles.flex} />
-          <Button label={busy ? '保存中…' : '保存'} onPress={onSave} disabled={busy || !url.trim()} style={styles.flex} />
+          <Button
+            label={busy ? '保存中…' : '保存'}
+            onPress={onSave}
+            disabled={busy || !url.trim()}
+            style={styles.flex}
+          />
         </View>
+        <Button label="共有受信をシミュレート" variant="ghost" onPress={simulateShare} />
       </View>
 
       {loading ? (
@@ -78,7 +99,9 @@ export default function SavesScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <Text style={styles.emptyTitle}>まだ保存がありません</Text>
-              <Text style={styles.emptyBody}>URL を貼り付けて保存すると、ここに一覧されます。</Text>
+              <Text style={styles.emptyBody}>
+                URL を貼るか、他アプリの共有シートから Liffform を選んでください。
+              </Text>
             </View>
           }
           renderItem={({ item }) => (
@@ -88,7 +111,10 @@ export default function SavesScreen() {
               accessibilityRole="button"
             >
               <View style={styles.rowText}>
-                <Text style={styles.source}>{sourceLabel(item.source)}</Text>
+                <Text style={styles.source}>
+                  {sourceLabel(item.source)}
+                  {item.via === 'share' ? ' · 共有' : ''}
+                </Text>
                 <Text style={styles.rowTitle} numberOfLines={1}>
                   {item.title}
                 </Text>
@@ -131,7 +157,7 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    paddingBottom: spacing.md,
+    paddingBottom: spacing.sm,
     gap: spacing.xs,
   },
   title: {
@@ -143,6 +169,24 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     lineHeight: 20,
+    color: colors.inkSecondary,
+  },
+  notice: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    backgroundColor: colors.accentSoft,
+    gap: 4,
+  },
+  noticeTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.ink,
+  },
+  noticeBody: {
+    fontSize: 12,
+    lineHeight: 18,
     color: colors.inkSecondary,
   },
   composer: {
