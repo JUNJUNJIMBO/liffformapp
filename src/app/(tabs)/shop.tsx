@@ -4,14 +4,17 @@ import { router } from 'expo-router';
 
 import { WishlistSection } from '@/components/shop/WishlistSection';
 import { Button } from '@/components/ui/Button';
+import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
+import { useCharacterContext } from '@/context/CharacterContext';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
 
 export default function ShopScreen() {
   const { theme } = useTheme();
   const { t } = useI18n();
+  const { character } = useCharacterContext();
 
   return (
     <PatternBackdrop>
@@ -31,10 +34,23 @@ export default function ShopScreen() {
             </ThemedText>
           </View>
 
+          {!character ? (
+            <OrbitEmptyState
+              title={t('shop.emptyTitle')}
+              body={t('shop.emptyBody')}
+              hint={t('shop.emptyHint')}
+            />
+          ) : null}
+
           <WishlistSection />
 
-          <Button label={t('home.dressUp')} onPress={() => router.push('/dress-up')} />
-          <Button label={t('home.editRoom')} onPress={() => router.push('/edit-room')} />
+          <View style={{ gap: theme.spacing.sm }}>
+            <ThemedText typo="label" color="tertiary">
+              {t('shop.atelierLabel')}
+            </ThemedText>
+            <Button label={t('home.dressUp')} onPress={() => router.push('/dress-up')} />
+            <Button label={t('home.editRoom')} onPress={() => router.push('/edit-room')} />
+          </View>
         </ScrollView>
       </SafeAreaView>
     </PatternBackdrop>

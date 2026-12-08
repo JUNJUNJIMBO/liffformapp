@@ -1,6 +1,7 @@
 import { Pressable, Switch, View } from 'react-native';
 import { Check, MapPin, ShoppingCart, Trash2 } from 'lucide-react-native';
 
+import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useLibrary } from '@/context/LibraryContext';
 import { useTheme } from '@/design/ThemeProvider';
@@ -71,9 +72,7 @@ export function ShoppingListSection() {
       </View>
 
       {!ready ? null : shopping.length === 0 ? (
-        <ThemedText typo="caption" color="secondary">
-          {t('shopping.empty')}
-        </ThemedText>
+        <OrbitEmptyState title={t('shopping.emptyTitle')} body={t('shopping.empty')} />
       ) : (
         shopping.map((item) => (
           <View

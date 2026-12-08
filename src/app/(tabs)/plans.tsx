@@ -8,6 +8,7 @@ import { LoyaltyCardsSection } from '@/components/plans/LoyaltyCardsSection';
 import { RecurringSection } from '@/components/plans/RecurringSection';
 import { SubscriptionsSection } from '@/components/plans/SubscriptionsSection';
 import { VaultNotesSection } from '@/components/plans/VaultNotesSection';
+import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useTheme } from '@/design/ThemeProvider';
@@ -34,6 +35,12 @@ export default function PlansScreen() {
               {t('plans.subtitle')}
             </ThemedText>
           </View>
+
+          <OrbitEmptyState
+            title={t('plans.hubTitle')}
+            body={t('plans.hubBody')}
+            hint={t('plans.hubHint')}
+          />
 
           <CalendarScreen />
           <SocialStubsSection />

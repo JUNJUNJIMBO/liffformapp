@@ -4,6 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import { Copy, Eye, EyeOff, Lock, Trash2 } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/Button';
+import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useVault } from '@/context/VaultContext';
 import { useTheme } from '@/design/ThemeProvider';
@@ -117,9 +118,7 @@ export function VaultNotesSection() {
           …
         </ThemedText>
       ) : notes.length === 0 ? (
-        <ThemedText typo="caption" color="secondary">
-          {t('vault.empty')}
-        </ThemedText>
+        <OrbitEmptyState title={t('vault.emptyTitle')} body={t('vault.empty')} />
       ) : (
         notes.map((note) => {
           const open = !!revealed[note.id];

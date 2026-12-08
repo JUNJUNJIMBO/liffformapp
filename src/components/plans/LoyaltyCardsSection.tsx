@@ -4,6 +4,7 @@ import { Ticket, Trash2, X } from 'lucide-react-native';
 
 import { SimpleBarcode } from '@/components/plans/SimpleBarcode';
 import { Button } from '@/components/ui/Button';
+import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useLoyalty } from '@/context/LoyaltyContext';
 import { useTheme } from '@/design/ThemeProvider';
@@ -77,9 +78,7 @@ export function LoyaltyCardsSection() {
       </View>
 
       {!ready ? null : cards.length === 0 ? (
-        <ThemedText typo="caption" color="secondary">
-          {t('loyalty.empty')}
-        </ThemedText>
+        <OrbitEmptyState title={t('loyalty.emptyTitle')} body={t('loyalty.empty')} />
       ) : (
         cards.map((card) => (
           <Pressable

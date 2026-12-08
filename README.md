@@ -1,6 +1,10 @@
-# Liffform
+# LITTLE ORBIT
 
-自分をたまごっちみたいなキャラとして育てるパーソナルアプリ（Expo / React Native）。
+自分の生活が、ベージュの部屋にいる相棒を静かに育てていく —— Expo / React Native のパーソナルライフスタイルアプリです。
+
+> Your days quietly shape a small world. Local-first companion app (Expo / React Native).
+
+表示名: **LITTLE ORBIT** · パッケージ: `app.liffform.personal`
 
 ## セットアップ
 
@@ -9,24 +13,43 @@ npm install
 npx expo start
 ```
 
-- `w` … Web（UI / 保存フローの確認）
+- `w` … Web（UI 確認）
 - 共有シートの実機確認は **開発ビルド必須**（Expo Go 不可）→ [docs/SHARE.md](./docs/SHARE.md)
 
 ```bash
 npx expo prebuild --clean
-npx expo run:ios   # または run:android
+npx expo run:ios    # または run:android
 ```
 
-## 主な機能
+## コンセプト
 
-1. **ホーム** — キャラ全身・歩行 / リアクション（見た目は当面プレースホルダ）
-2. **キャラをつくる / 着せ替え**
-3. **保存** — URL 手入力・ペースト、**他アプリからの共有で保存**、アプリ内プレビュー
+派手な育成ゲームではなく、歩数・ToDo・気分・カレンダーが、デザイナーズトイの佇まいのキャラと日当たりの部屋につながる体験です。データは当面端末内中心。アカウントは必須ではありません。
 
-## 共有で保存
+## タブ
 
-Instagram / X / Safari の共有シート → Liffform。  
-詳細・制限・テスト手順: [docs/SHARE.md](./docs/SHARE.md)
+| Tab | 内容 |
+| --- | --- |
+| **Home** | 部屋・キャラ常時モーション、Steps / Missions、吹き出し tip、ケア／貯金箱 |
+| **Library** | あとで見る・ダイジェスト・買い物リスト |
+| **Plans** | カレンダー、メモ vault、周期・サブスク・カード、生活／ソーシャルスタブ |
+| **Shop** | ウィッシュリスト（値下がりモック）、着せ替え・部屋への導線 |
+| **Me** | テーマ・言語、法務ドラフト、オンボーディング再生 |
+
+## テーマ
+
+Me から切替可能です。
+
+- **Orbit（default）** … クリーム `#F4F1EA` / セージ / クレイ
+- **Night** … ダーク
+- **和風** … washi 寄りの色と角丸
+- **ピクセル** … グリッド背景・Nunito
+
+## その他の画面
+
+- `/onboarding` … 初回 3 ステップ
+- `/create` · `/dress-up` … キャラ生成（初期はベージュフーディ＋ヘッドホン）と着せ替え
+- `/edit-room` … 家具 On/Off
+- `/legal/privacy` · `/legal/terms` … 端末内の法務ドラフト
 
 ## AI 生成（任意）
 
@@ -34,10 +57,14 @@ Instagram / X / Safari の共有シート → Liffform。
 EXPO_PUBLIC_OPENAI_API_KEY=...
 ```
 
-未設定でもローカル stylize で動きます。
+未設定でもローカル stylize で動作します。
 
-## ストア向け
+## ストア向けドキュメント
 
-- Bundle ID: `app.liffform.personal`
-- `eas.json`（development / preview / production）
-- Share Extension / Intent は `expo-share-intent` plugin（`app.json`）
+リポジトリ外の作業メモ（エージェントストア）:
+
+- App Store: `docs/app-store-prep.md`
+- Google Play: `docs/google-play-prep.md`
+- プライバシー / 利用規約ドラフト: `docs/privacy-policy.md` · `docs/terms-of-use.md`
+
+EAS: `eas.json`（development / preview / production）。本番は `npx eas-cli@latest build --profile production`。

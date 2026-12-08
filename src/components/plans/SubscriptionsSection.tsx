@@ -3,6 +3,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { CreditCard, Trash2 } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/Button';
+import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useSubscriptions } from '@/context/SubscriptionContext';
 import { daysUntil } from '@/lib/recurring';
@@ -105,9 +106,7 @@ export function SubscriptionsSection() {
       </View>
 
       {!ready ? null : subscriptions.length === 0 ? (
-        <ThemedText typo="caption" color="secondary">
-          {t('subs.empty')}
-        </ThemedText>
+        <OrbitEmptyState title={t('subs.emptyTitle')} body={t('subs.empty')} />
       ) : (
         subscriptions.map((sub) => {
           const urgent = daysUntil(sub.nextDueAt) <= 1;

@@ -5,6 +5,7 @@ import { Check, Plus } from 'lucide-react-native';
 
 import { ShoppingListSection } from '@/components/library/ShoppingListSection';
 import { UnreadDigestCard } from '@/components/library/UnreadDigestCard';
+import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useLibrary } from '@/context/LibraryContext';
@@ -58,6 +59,13 @@ export default function LibraryScreen() {
             <ThemedText typo="title" style={{ fontSize: 18 }}>
               {t('digest.savedList')}
             </ThemedText>
+            {ready && items.length === 0 ? (
+              <OrbitEmptyState
+                title={t('library.emptyTitle')}
+                body={t('library.emptyBody')}
+                hint={t('library.emptyHint')}
+              />
+            ) : null}
             {!ready ? null : (
               items.map((item) => {
                 const unreadItem = !item.readAt;

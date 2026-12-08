@@ -3,6 +3,7 @@ import { Pressable, TextInput, View } from 'react-native';
 import { Check, RefreshCw, Trash2 } from 'lucide-react-native';
 
 import { Button } from '@/components/ui/Button';
+import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useRecurring } from '@/context/RecurringContext';
 import { daysUntil } from '@/lib/recurring';
@@ -129,9 +130,7 @@ export function RecurringSection() {
       </View>
 
       {!ready ? null : tasks.length === 0 ? (
-        <ThemedText typo="caption" color="secondary">
-          {t('recurring.empty')}
-        </ThemedText>
+        <OrbitEmptyState title={t('recurring.emptyTitle')} body={t('recurring.empty')} />
       ) : (
         tasks.map((task) => {
           const days = daysUntil(task.nextDueAt);
