@@ -1,7 +1,7 @@
 import { Tabs } from 'expo-router';
 import { View } from 'react-native';
 
-import { GlassTabBar } from '@/components/ui/GlassTabBar';
+import { BottomNavigation } from '@/components/home/BottomNavigation';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
 
@@ -11,49 +11,44 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      tabBar={(props) => <GlassTabBar {...(props as React.ComponentProps<typeof GlassTabBar>)} />}
+      tabBar={(props) => <BottomNavigation {...props} />}
       screenOptions={{
         headerShown: false,
         tabBarStyle: { display: 'none' },
         sceneStyle: {
-          backgroundColor: 'transparent',
-          // leave room for floating tab
-          paddingBottom: theme.glass.floatingTab ? 88 : 0,
+          backgroundColor: theme.colors.bg,
+          paddingBottom: 88,
         },
       }}
     >
       <Tabs.Screen
         name="index"
+        options={{ title: t('nav.home'), tabBarLabel: t('nav.home'), tabBarIcon: () => <View /> }}
+      />
+      <Tabs.Screen
+        name="library"
         options={{
-          title: t('nav.home'),
-          tabBarLabel: t('nav.home'),
+          title: t('nav.library'),
+          tabBarLabel: t('nav.library'),
           tabBarIcon: () => <View />,
         }}
       />
       <Tabs.Screen
-        name="todos"
-        options={{
-          title: t('nav.todos'),
-          tabBarLabel: t('nav.todos'),
-          tabBarIcon: () => <View />,
-        }}
+        name="plans"
+        options={{ title: t('nav.plans'), tabBarLabel: t('nav.plans'), tabBarIcon: () => <View /> }}
       />
       <Tabs.Screen
-        name="journal"
-        options={{
-          title: t('nav.journal'),
-          tabBarLabel: t('nav.journal'),
-          tabBarIcon: () => <View />,
-        }}
+        name="shop"
+        options={{ title: t('nav.shop'), tabBarLabel: t('nav.shop'), tabBarIcon: () => <View /> }}
       />
       <Tabs.Screen
-        name="saves"
-        options={{
-          title: t('nav.saves'),
-          tabBarLabel: t('nav.saves'),
-          tabBarIcon: () => <View />,
-        }}
+        name="me"
+        options={{ title: t('nav.me'), tabBarLabel: t('nav.me'), tabBarIcon: () => <View /> }}
       />
+      {/* Legacy routes kept reachable, hidden from nav */}
+      <Tabs.Screen name="todos" options={{ href: null }} />
+      <Tabs.Screen name="journal" options={{ href: null }} />
+      <Tabs.Screen name="saves" options={{ href: null }} />
     </Tabs>
   );
 }

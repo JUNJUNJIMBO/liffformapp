@@ -16,6 +16,10 @@ export type ColorTokens = {
   primaryDeep: string;
   accent: string;
   accentSoft: string;
+  dustyBlue: string;
+  mauve: string;
+  clay: string;
+  sage: string;
   link: string;
   danger: string;
   success: string;
@@ -23,22 +27,13 @@ export type ColorTokens = {
   stageFloor: string;
   roomWall: string;
   roomFloor: string;
+  roomAccent: string;
   shadow: string;
   tabInactive: string;
   tabActive: string;
   progressTrack: string;
   progressFill: string;
   progressAccent: string;
-  /** Frosted panel fill */
-  glass: string;
-  glassStrong: string;
-  glassBorder: string;
-  glassHighlight: string;
-  gradientFrom: string;
-  gradientVia: string;
-  gradientTo: string;
-  bokeh: string;
-  sparkle: string;
 };
 
 export type SpacingTokens = {
@@ -105,15 +100,9 @@ export type MotionTokens = {
 };
 
 export type PatternTokens = {
-  backdrop: 'none' | 'softDots' | 'washi' | 'pixelGrid' | 'pastelBokeh' | 'darkBokeh';
+  backdrop: 'none' | 'softWash' | 'washi' | 'pixelGrid';
   cardFooter: 'none' | 'seigaiha' | 'pixelStrip';
-  stageFrame: 'soft' | 'double' | 'pixel' | 'glass';
-};
-
-export type GlassTokens = {
-  blur: number;
-  borderWidth: number;
-  floatingTab: boolean;
+  stageFrame: 'soft' | 'double' | 'pixel';
 };
 
 export type SfxKeys = {
@@ -136,7 +125,6 @@ export type ThemePack = {
   typography: TypographyTokens;
   motion: MotionTokens;
   patterns: PatternTokens;
-  glass: GlassTokens;
   sfx: SfxKeys;
   iconSet: IconSetId;
   fonts: {

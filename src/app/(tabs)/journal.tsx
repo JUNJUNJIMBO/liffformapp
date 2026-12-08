@@ -121,7 +121,7 @@ export default function JournalScreen() {
           contentContainerStyle={{
             paddingHorizontal: theme.spacing.lg,
             paddingTop: theme.spacing.md,
-            paddingBottom: theme.spacing.xxl + (theme.glass.floatingTab ? 72 : 0),
+            paddingBottom: theme.spacing.xxl + (72),
             gap: theme.spacing.md,
           }}
           keyboardShouldPersistTaps="handled"
@@ -154,11 +154,11 @@ export default function JournalScreen() {
                         paddingVertical: theme.spacing.sm,
                         paddingHorizontal: theme.spacing.sm,
                         borderRadius: theme.radii.md,
-                        backgroundColor: selected ? theme.colors.glassStrong : theme.colors.glass,
-                        borderWidth: theme.glass.borderWidth,
+                        backgroundColor: selected ? theme.colors.primarySoft : theme.colors.surfaceMuted,
+                        borderWidth: 1,
                         borderColor: selected
-                          ? theme.colors.glassHighlight
-                          : theme.colors.glassBorder,
+                          ? theme.colors.primary
+                          : theme.colors.border,
                       }}
                     >
                       <ThemedText typo="label" color={selected ? 'ink' : 'tertiary'}>
@@ -179,9 +179,9 @@ export default function JournalScreen() {
                 multiline
                 style={{
                   minHeight: 72,
-                  backgroundColor: theme.colors.glass,
-                  borderWidth: theme.glass.borderWidth,
-                  borderColor: theme.colors.glassBorder,
+                  backgroundColor: theme.colors.surfaceMuted,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
                   borderRadius: theme.radii.md,
                   padding: theme.spacing.md,
                   fontFamily: theme.typography.body.fontFamily,
@@ -190,7 +190,7 @@ export default function JournalScreen() {
                   textAlignVertical: 'top',
                 }}
               />
-              <Button label={t('journal.saveNote')} variant="glass" onPress={saveNote} />
+              <Button label={t('journal.saveNote')} variant="secondary" onPress={saveNote} />
             </View>
           </Card>
 
@@ -204,9 +204,9 @@ export default function JournalScreen() {
                     gap: 2,
                     padding: theme.spacing.sm,
                     borderRadius: theme.radii.md,
-                    backgroundColor: theme.colors.glass,
-                    borderWidth: theme.glass.borderWidth,
-                    borderColor: theme.colors.glassBorder,
+                    backgroundColor: theme.colors.surfaceMuted,
+                    borderWidth: 1,
+                    borderColor: theme.colors.border,
                   }}
                 >
                   <ThemedText typo="metric" color="primary">
@@ -225,9 +225,9 @@ export default function JournalScreen() {
                     gap: 2,
                     padding: theme.spacing.sm,
                     borderRadius: theme.radii.md,
-                    backgroundColor: theme.colors.glass,
-                    borderWidth: theme.glass.borderWidth,
-                    borderColor: theme.colors.glassBorder,
+                    backgroundColor: theme.colors.surfaceMuted,
+                    borderWidth: 1,
+                    borderColor: theme.colors.border,
                   }}
                 >
                   <ThemedText typo="metric" color="primary">
@@ -269,7 +269,7 @@ export default function JournalScreen() {
                   </ThemedText>
                   <Button
                     label={m.claimed ? t('journal.claimed') : t('journal.claim')}
-                    variant={m.complete && !m.claimed ? 'primary' : 'glass'}
+                    variant={m.complete && !m.claimed ? 'primary' : 'secondary'}
                     disabled={!m.complete || m.claimed}
                     onPress={() => {
                       const result = claimMilestone(m.id);
@@ -344,9 +344,9 @@ export default function JournalScreen() {
                   gap: theme.spacing.xs,
                   padding: theme.spacing.sm,
                   borderRadius: theme.radii.md,
-                  backgroundColor: theme.colors.glass,
-                  borderWidth: theme.glass.borderWidth,
-                  borderColor: theme.colors.glassBorder,
+                  backgroundColor: theme.colors.surfaceMuted,
+                  borderWidth: 1,
+                  borderColor: theme.colors.border,
                 }}
               >
                 <ThemedText typo="caption" color="tertiary">

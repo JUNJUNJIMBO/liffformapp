@@ -1,6 +1,6 @@
-import type { SpacingTokens } from '@/design/tokens/types';
+import type { RadiusTokens, SpacingTokens } from '@/design/tokens/types';
 
-/** Shared spacing scale — same across themes. */
+/** 8px-based spacing scale */
 export const spacing: SpacingTokens = {
   xs: 4,
   sm: 8,
@@ -8,4 +8,13 @@ export const spacing: SpacingTokens = {
   lg: 24,
   xl: 32,
   xxl: 48,
+};
+
+export const radii: RadiusTokens = {
+  xs: 8,
+  sm: 12,
+  md: 16,
+  lg: 22,
+  xl: 24,
+  pill: 999,
 };

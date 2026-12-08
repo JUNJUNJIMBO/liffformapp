@@ -1,6 +1,7 @@
 import { Text, type TextProps, type TextStyle } from 'react-native';
 
 import { useTheme } from '@/design/ThemeProvider';
+import { useI18n } from '@/i18n';
 import type { TypographyTokens } from '@/design/tokens/types';
 
 type Typo = keyof TypographyTokens;
@@ -10,15 +11,27 @@ type Props = Omit<TextProps, 'role'> & {
   color?: 'ink' | 'secondary' | 'tertiary' | 'inverse' | 'primary' | 'accent' | 'link';
 };
 
+function fontFor(weight: string, locale: string, themeFonts: { regular: string; medium: string; bold: string }) {
+  const jp = locale === 'ja';
+  if (weight === '700' || weight === '600') {
+    return jp ? 'NotoSansJP_700Bold' : themeFonts.bold;
+  }
+  if (weight === '500') {
+    return jp ? 'NotoSansJP_500Medium' : themeFonts.medium;
+  }
+  return jp ? 'NotoSansJP_400Regular' : themeFonts.regular;
+}
+
 export function ThemedText({ typo = 'body', color = 'ink', style, ...rest }: Props) {
   const { theme } = useTheme();
+  const { locale } = useI18n();
   const token = theme.typography[typo];
   const colorMap = {
     ink: theme.colors.ink,
     secondary: theme.colors.inkSecondary,
     tertiary: theme.colors.inkTertiary,
     inverse: theme.colors.inkInverse,
-    primary: theme.colors.primary,
+    primary: theme.colors.primaryDeep,
     accent: theme.colors.accent,
     link: theme.colors.link,
   } as const;
@@ -28,7 +41,7 @@ export function ThemedText({ typo = 'body', color = 'ink', style, ...rest }: Pro
       {...rest}
       style={[
         {
-          fontFamily: token.fontFamily,
+          fontFamily: fontFor(token.fontWeight, locale, theme.fonts),
           fontSize: token.fontSize,
           fontWeight: token.fontWeight,
           lineHeight: token.lineHeight,

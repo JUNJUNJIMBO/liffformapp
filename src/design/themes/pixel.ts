@@ -1,98 +1,18 @@
-import { spacing } from '@/design/tokens/spacing';
+import { defaultTheme } from '@/design/themes/default';
+import { radii } from '@/design/tokens/spacing';
 import type { ThemePack } from '@/design/tokens/types';
 
-/**
- * Pixel / retro stub pack.
- * Structure is complete so sprite art can be filled later.
- */
+/** Pixel stub — keep lifestyle palette, sharper radii later. */
 export const pixelTheme: ThemePack = {
+  ...defaultTheme,
   id: 'pixel',
   labelKey: 'theme.pixel',
   incomplete: true,
-  colors: {
-    bg: '#1B1033',
-    bgElevated: '#241545',
-    surface: '#2E1B57',
-    surfaceMuted: '#26144A',
-    ink: '#F4EEFF',
-    inkSecondary: '#C7B8E8',
-    inkTertiary: '#8E7BB8',
-    inkInverse: '#1B1033',
-    border: '#0A0614',
-    borderStrong: '#F4EEFF',
-    primary: '#7C5CFF',
-    primarySoft: '#3A2678',
-    primaryDeep: '#B9A6FF',
-    accent: '#FF6BCB',
-    accentSoft: '#5A1F4A',
-    link: '#7CFFB2',
-    danger: '#FF5A5A',
-    success: '#7CFFB2',
-    stage: '#2A174F',
-    stageFloor: '#1A0E30',
-    roomWall: '#3A2170',
-    roomFloor: '#241545',
-    shadow: 'rgba(0, 0, 0, 0.55)',
-    tabInactive: '#8E7BB8',
-    tabActive: '#FF6BCB',
-    progressTrack: '#1A0E30',
-    progressFill: '#7C5CFF',
-    progressAccent: '#FF6BCB',
-    glass: '#2E1B57',
-    glassStrong: '#3A2170',
-    glassBorder: '#F4EEFF',
-    glassHighlight: '#7CFFB2',
-    gradientFrom: '#1B1033',
-    gradientVia: '#241545',
-    gradientTo: '#2E1B57',
-    bokeh: 'rgba(124,92,255,0.3)',
-    sparkle: '#FF6BCB',
+  radii: { ...radii, lg: 8, xl: 10, md: 6 },
+  patterns: {
+    backdrop: 'pixelGrid',
+    cardFooter: 'pixelStrip',
+    stageFrame: 'pixel',
   },
-  spacing,
-  radii: {
-    xs: 0,
-    sm: 0,
-    md: 2,
-    lg: 4,
-    xl: 4,
-    pill: 0,
-  },
-  shadow: {
-    soft: {
-      shadowColor: '#000000',
-      shadowOffset: { width: 2, height: 2 },
-      shadowOpacity: 1,
-      shadowRadius: 0,
-      elevation: 0,
-    },
-    card: {
-      shadowColor: '#000000',
-      shadowOffset: { width: 3, height: 3 },
-      shadowOpacity: 1,
-      shadowRadius: 0,
-      elevation: 0,
-    },
-  },
-  typography: {
-    brand: { fontFamily: 'Fredoka_600SemiBold', fontSize: 18, fontWeight: '600', letterSpacing: 1 },
-    greeting: { fontFamily: 'Fredoka_600SemiBold', fontSize: 20, fontWeight: '600', letterSpacing: 0.5 },
-    title: { fontFamily: 'Fredoka_600SemiBold', fontSize: 16, fontWeight: '600', letterSpacing: 0.5 },
-    subtitle: { fontFamily: 'Fredoka_400Regular', fontSize: 13, fontWeight: '400', lineHeight: 18 },
-    body: { fontFamily: 'Fredoka_400Regular', fontSize: 14, fontWeight: '400', lineHeight: 20 },
-    label: { fontFamily: 'Fredoka_500Medium', fontSize: 12, fontWeight: '500', letterSpacing: 0.5 },
-    caption: { fontFamily: 'Fredoka_400Regular', fontSize: 11, fontWeight: '400', lineHeight: 14 },
-    button: { fontFamily: 'Fredoka_600SemiBold', fontSize: 14, fontWeight: '600', letterSpacing: 1 },
-    metric: { fontFamily: 'Fredoka_600SemiBold', fontSize: 20, fontWeight: '600' },
-    tab: { fontFamily: 'Fredoka_500Medium', fontSize: 10, fontWeight: '500', letterSpacing: 0.5 },
-  },
-  motion: { fast: 80, normal: 140, slow: 220, walkMult: 0.85 },
-  patterns: { backdrop: 'pixelGrid', cardFooter: 'pixelStrip', stageFrame: 'pixel' },
-  glass: { blur: 0, borderWidth: 2, floatingTab: false },
-  sfx: { tap: 'blip', complete: 'coin', celebrate: 'fanfare', themeSwitch: 'powerup' },
   iconSet: 'pixel',
-  fonts: {
-    regular: 'Fredoka_400Regular',
-    medium: 'Fredoka_500Medium',
-    bold: 'Fredoka_600SemiBold',
-  },
 };

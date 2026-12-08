@@ -10,54 +10,43 @@ type Props = {
   label?: string;
 };
 
-/** Lightweight ring approximation without SVG dependency. */
-export function CircularProgress({ value, max, size = 64, label }: Props) {
+/** Soft ring approximation without extra native deps. */
+export function CircularProgress({ value, max, size = 44, label }: Props) {
   const { theme } = useTheme();
   const ratio = max <= 0 ? 0 : Math.min(1, value / max);
-  const thickness = theme.id === 'pixel' ? 6 : 5;
-  const inner = size - thickness * 2;
+  const stroke = 4;
 
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: theme.radii.pill,
-        borderWidth: thickness,
-        borderColor: theme.colors.progressTrack,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
+    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
       <View
         style={{
           position: 'absolute',
           width: size,
           height: size,
-          borderRadius: theme.radii.pill,
-          borderWidth: thickness,
-          borderColor: 'transparent',
-          borderTopColor: theme.colors.progressFill,
-          borderRightColor: ratio > 0.25 ? theme.colors.progressFill : 'transparent',
-          borderBottomColor: ratio > 0.5 ? theme.colors.progressFill : 'transparent',
-          borderLeftColor: ratio > 0.75 ? theme.colors.progressFill : 'transparent',
-          transform: [{ rotate: `${ratio * 360}deg` }],
+          borderRadius: size / 2,
+          borderWidth: stroke,
+          borderColor: theme.colors.progressTrack,
         }}
       />
       <View
         style={{
-          width: inner,
-          height: inner,
-          borderRadius: theme.radii.pill,
-          backgroundColor: theme.colors.surface,
-          alignItems: 'center',
-          justifyContent: 'center',
+          position: 'absolute',
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderWidth: stroke,
+          borderTopColor: theme.colors.progressFill,
+          borderRightColor: ratio > 0.25 ? theme.colors.progressFill : 'transparent',
+          borderBottomColor: ratio > 0.5 ? theme.colors.progressFill : 'transparent',
+          borderLeftColor: ratio > 0.75 ? theme.colors.progressFill : 'transparent',
+          transform: [{ rotate: '-45deg' }],
         }}
-      >
-        <ThemedText typo="label" color="primary">
-          {label ?? String(value)}
+      />
+      {label ? (
+        <ThemedText typo="caption" color="ink">
+          {label}
         </ThemedText>
-      </View>
+      ) : null}
     </View>
   );
 }
