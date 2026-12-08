@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 
 import { IdleCharacter, type CharacterPose } from '@/components/IdleCharacter';
-import { colors, radii, spacing } from '@/lib/theme';
+import { useTheme } from '@/design/ThemeProvider';
 import type { CharacterProfile } from '@/types/character';
 import type { VitalityBand } from '@/types/vitality';
 
@@ -47,6 +47,7 @@ export function CharacterStage({
   energy,
   moodLabel,
 }: Props) {
+  const { theme } = useTheme();
   const figureSize = compact ? 160 : interactive ? 236 : 220;
   const walkRange = compact ? 36 : vitalityBand === 'tired' ? 52 : 88;
   const useNativeDriver = Platform.OS !== 'web';
@@ -198,31 +199,43 @@ export function CharacterStage({
     }, vitalityBand === 'tired' ? 2200 : 1500);
   };
 
-  const stageTone =
+  const stageBg =
     vitalityBand === 'tired'
-      ? styles.stageTired
+      ? theme.colors.surfaceMuted
       : vitalityBand === 'joyful'
-        ? styles.stageJoy
-        : vitalityBand === 'bright'
-          ? styles.stageBright
-          : null;
+        ? theme.colors.surface
+        : theme.colors.stage;
 
   return (
     <View
-      style={[
-        styles.stage,
-        compact && styles.stageCompact,
-        interactive && styles.stagePlay,
-        stageTone,
-      ]}
+      style={{
+        minHeight: compact ? 240 : interactive ? 400 : 340,
+        borderRadius: theme.radii.lg,
+        backgroundColor: stageBg,
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        paddingTop: theme.spacing.md,
+        paddingBottom: theme.spacing.md,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: theme.colors.border,
+      }}
     >
-      <View style={[styles.floor, compact && { bottom: 56 }]} />
+      <View
+        style={{
+          position: 'absolute',
+          left: theme.spacing.xl,
+          right: theme.spacing.xl,
+          bottom: compact ? 56 : 72,
+          height: 1,
+          backgroundColor: theme.colors.borderStrong,
+        }}
+      />
       <Pressable
         onPress={onTap}
         disabled={!interactive}
-        style={[styles.arena, { height: figureSize + 8 }]}
+        style={{ width: '100%', height: figureSize + 8, alignItems: 'center', justifyContent: 'flex-end' }}
         accessibilityRole={interactive ? 'button' : undefined}
-        accessibilityLabel={interactive ? 'キャラをタップしてリアクション' : undefined}
       >
         <Animated.View style={{ transform: [{ translateX: interactive ? x : 0 }] }}>
           <IdleCharacter
@@ -235,124 +248,63 @@ export function CharacterStage({
         </Animated.View>
       </Pressable>
       {interactive && typeof energy === 'number' ? (
-        <View style={styles.meterBlock}>
-          <View style={styles.meterRow}>
-            <Text style={styles.meterLabel}>{moodLabel ?? '元気'}</Text>
-            <Text style={styles.meterValue}>{energy}</Text>
+        <View style={{ width: '72%', marginTop: theme.spacing.sm, gap: 4 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={{ fontSize: theme.typography.caption.fontSize, color: theme.colors.inkSecondary }}>
+              {moodLabel ?? '…'}
+            </Text>
+            <Text
+              style={{
+                fontSize: theme.typography.label.fontSize,
+                fontWeight: theme.typography.label.fontWeight,
+                color: theme.colors.ink,
+              }}
+            >
+              {energy}
+            </Text>
           </View>
-          <View style={styles.meterTrack}>
+          <View
+            style={{
+              height: 4,
+              borderRadius: theme.radii.pill,
+              backgroundColor: theme.colors.progressTrack,
+              overflow: 'hidden',
+            }}
+          >
             <View
-              style={[
-                styles.meterFill,
-                {
-                  width: `${Math.max(4, Math.min(100, energy))}%`,
-                  backgroundColor:
-                    vitalityBand === 'tired'
-                      ? colors.inkTertiary
-                      : vitalityBand === 'joyful'
-                        ? colors.ink
-                        : colors.inkSecondary,
-                },
-              ]}
+              style={{
+                width: `${Math.max(4, Math.min(100, energy))}%`,
+                height: '100%',
+                backgroundColor:
+                  vitalityBand === 'tired'
+                    ? theme.colors.inkTertiary
+                    : theme.colors.progressFill,
+              }}
             />
           </View>
         </View>
       ) : null}
       {interactive ? (
-        <Text style={styles.hint}>
-          {vitalityBand === 'tired' ? '元気が低いとゆっくり動きます' : 'タップでリアクション'}
+        <Text style={{ marginTop: theme.spacing.xs, fontSize: theme.typography.caption.fontSize, color: theme.colors.inkTertiary }}>
+          …
         </Text>
       ) : null}
-      {caption ? <Text style={styles.caption}>{caption}</Text> : null}
-      <Text style={[styles.name, compact && styles.nameCompact]}>{character.name}</Text>
+      {caption ? (
+        <Text style={{ marginTop: 2, fontSize: theme.typography.caption.fontSize, color: theme.colors.inkTertiary }}>
+          {caption}
+        </Text>
+      ) : null}
+      <Text
+        style={{
+          marginTop: 4,
+          fontSize: compact ? theme.typography.title.fontSize : theme.typography.greeting.fontSize - 2,
+          fontWeight: theme.typography.title.fontWeight,
+          fontFamily: theme.typography.title.fontFamily,
+          color: theme.colors.ink,
+        }}
+      >
+        {character.name}
+      </Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  stage: {
-    minHeight: 340,
-    borderRadius: radii.lg,
-    backgroundColor: colors.stage,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    paddingTop: spacing.md,
-    paddingBottom: spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
-  },
-  stageTired: {
-    backgroundColor: '#F0F0F0',
-  },
-  stageBright: {
-    backgroundColor: '#F7F7F7',
-  },
-  stageJoy: {
-    backgroundColor: '#FFFFFF',
-    borderColor: colors.borderStrong,
-  },
-  stageCompact: { minHeight: 240 },
-  stagePlay: { minHeight: 400 },
-  arena: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  floor: {
-    position: 'absolute',
-    left: 32,
-    right: 32,
-    bottom: 72,
-    height: 1,
-    backgroundColor: colors.borderStrong,
-  },
-  meterBlock: {
-    width: '72%',
-    marginTop: spacing.sm,
-    gap: 4,
-  },
-  meterRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-  },
-  meterLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: colors.inkSecondary,
-  },
-  meterValue: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.ink,
-  },
-  meterTrack: {
-    height: 4,
-    borderRadius: 999,
-    backgroundColor: colors.accentSoft,
-    overflow: 'hidden',
-  },
-  meterFill: {
-    height: '100%',
-    borderRadius: 999,
-  },
-  hint: {
-    marginTop: spacing.xs,
-    fontSize: 12,
-    color: colors.inkTertiary,
-  },
-  caption: {
-    marginTop: 2,
-    fontSize: 12,
-    color: colors.inkTertiary,
-  },
-  name: {
-    marginTop: 4,
-    fontSize: 20,
-    fontWeight: '600',
-    letterSpacing: -0.3,
-    color: colors.ink,
-  },
-  nameCompact: { fontSize: 17 },
-});

@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { ShareIntentProvider } from 'expo-share-intent';
 import { StatusBar } from 'expo-status-bar';
-import { Platform } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -11,14 +11,66 @@ import { ProgressProvider } from '@/context/ProgressContext';
 import { SavesProvider } from '@/context/SavesContext';
 import { StreakProvider } from '@/context/StreakContext';
 import { VitalityProvider } from '@/context/VitalityContext';
-import { colors } from '@/lib/theme';
+import { ThemeProvider, useTheme } from '@/design/ThemeProvider';
+import { I18nProvider, useI18n } from '@/i18n';
+
+function RootNavigation() {
+  const { theme, fontsReady } = useTheme();
+  const { t } = useI18n();
+
+  if (!fontsReady) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: theme.colors.bg,
+        }}
+      >
+        <ActivityIndicator color={theme.colors.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      <StatusBar style={theme.id === 'dark' || theme.id === 'pixel' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: theme.colors.surface },
+          headerTitleStyle: {
+            fontFamily: theme.typography.title.fontFamily,
+            fontWeight: theme.typography.title.fontWeight,
+            fontSize: theme.typography.title.fontSize,
+            color: theme.colors.ink,
+          },
+          headerTintColor: theme.colors.ink,
+          contentStyle: { backgroundColor: theme.colors.bg },
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="create" options={{ title: t('create.title') }} />
+        <Stack.Screen name="dress-up" options={{ title: t('dressup.title') }} />
+        <Stack.Screen
+          name="shareintent"
+          options={{
+            title: t('saves.title'),
+            presentation: 'modal',
+            headerShown: false,
+          }}
+        />
+      </Stack>
+    </>
+  );
+}
 
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ShareIntentProvider
         options={{
-          // Native module is unavailable on web / Expo Go — keep app usable.
           disabled: Platform.OS === 'web',
           debug: __DEV__,
           resetOnBackground: true,
@@ -26,44 +78,23 @@ export default function RootLayout() {
         }}
       >
         <SafeAreaProvider>
-          <CharacterProvider>
-            <ProgressProvider>
-              <VitalityProvider>
-                <StreakProvider>
-                  <DiaryProvider>
-                    <SavesProvider>
-                      <StatusBar style="dark" />
-                      <Stack
-                        screenOptions={{
-                          headerShadowVisible: false,
-                          headerStyle: { backgroundColor: colors.surface },
-                          headerTitleStyle: {
-                            fontWeight: '600',
-                            fontSize: 17,
-                            color: colors.ink,
-                          },
-                          headerTintColor: colors.ink,
-                          contentStyle: { backgroundColor: colors.bg },
-                        }}
-                      >
-                        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                        <Stack.Screen name="create" options={{ title: 'キャラをつくる' }} />
-                        <Stack.Screen name="dress-up" options={{ title: '着せ替え' }} />
-                        <Stack.Screen
-                          name="shareintent"
-                          options={{
-                            title: '共有から保存',
-                            presentation: 'modal',
-                            headerShown: false,
-                          }}
-                        />
-                      </Stack>
-                    </SavesProvider>
-                  </DiaryProvider>
-                </StreakProvider>
-              </VitalityProvider>
-            </ProgressProvider>
-          </CharacterProvider>
+          <ThemeProvider>
+            <I18nProvider>
+              <CharacterProvider>
+                <ProgressProvider>
+                  <VitalityProvider>
+                    <StreakProvider>
+                      <DiaryProvider>
+                        <SavesProvider>
+                          <RootNavigation />
+                        </SavesProvider>
+                      </DiaryProvider>
+                    </StreakProvider>
+                  </VitalityProvider>
+                </ProgressProvider>
+              </CharacterProvider>
+            </I18nProvider>
+          </ThemeProvider>
         </SafeAreaProvider>
       </ShareIntentProvider>
     </GestureHandlerRootView>

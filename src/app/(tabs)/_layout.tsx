@@ -1,69 +1,57 @@
 import { Tabs } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { View } from 'react-native';
 
-import { colors } from '@/lib/theme';
-
-function TabLabel({ label, focused }: { label: string; focused: boolean }) {
-  return (
-    <Text
-      style={{
-        fontSize: 11,
-        fontWeight: focused ? '600' : '500',
-        color: focused ? colors.ink : colors.inkTertiary,
-        marginBottom: 2,
-      }}
-    >
-      {label}
-    </Text>
-  );
-}
+import { GlassTabBar } from '@/components/ui/GlassTabBar';
+import { useTheme } from '@/design/ThemeProvider';
+import { useI18n } from '@/i18n';
 
 export default function TabsLayout() {
+  const { theme } = useTheme();
+  const { t } = useI18n();
+
   return (
     <Tabs
+      tabBar={(props) => <GlassTabBar {...(props as React.ComponentProps<typeof GlassTabBar>)} />}
       screenOptions={{
         headerShown: false,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          height: 56,
-          paddingTop: 6,
+        tabBarStyle: { display: 'none' },
+        sceneStyle: {
+          backgroundColor: 'transparent',
+          // leave room for floating tab
+          paddingBottom: theme.glass.floatingTab ? 88 : 0,
         },
-        tabBarActiveTintColor: colors.ink,
-        tabBarInactiveTintColor: colors.inkTertiary,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'ホーム',
-          tabBarIcon: () => null,
-          tabBarLabel: ({ focused }) => <TabLabel label="ホーム" focused={focused} />,
+          title: t('nav.home'),
+          tabBarLabel: t('nav.home'),
+          tabBarIcon: () => <View />,
         }}
       />
       <Tabs.Screen
         name="todos"
         options={{
-          title: 'ToDo',
-          tabBarIcon: () => null,
-          tabBarLabel: ({ focused }) => <TabLabel label="ToDo" focused={focused} />,
+          title: t('nav.todos'),
+          tabBarLabel: t('nav.todos'),
+          tabBarIcon: () => <View />,
         }}
       />
       <Tabs.Screen
         name="journal"
         options={{
-          title: '記録',
-          tabBarIcon: () => null,
-          tabBarLabel: ({ focused }) => <TabLabel label="記録" focused={focused} />,
+          title: t('nav.journal'),
+          tabBarLabel: t('nav.journal'),
+          tabBarIcon: () => <View />,
         }}
       />
       <Tabs.Screen
         name="saves"
         options={{
-          title: '保存',
-          tabBarIcon: () => null,
-          tabBarLabel: ({ focused }) => <TabLabel label="保存" focused={focused} />,
+          title: t('nav.saves'),
+          tabBarLabel: t('nav.saves'),
+          tabBarIcon: () => <View />,
         }}
       />
     </Tabs>

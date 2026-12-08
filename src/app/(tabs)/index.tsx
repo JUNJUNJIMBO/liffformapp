@@ -1,154 +1,292 @@
 import { router } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CharacterStage } from '@/components/CharacterStage';
+import { RoomStage } from '@/components/RoomStage';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { CircularProgress } from '@/components/ui/CircularProgress';
+import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
+import { ProgressBar } from '@/components/ui/ProgressBar';
+import { ThemedText } from '@/components/ui/ThemedText';
 import { useCharacterContext } from '@/context/CharacterContext';
+import { useProgress } from '@/context/ProgressContext';
+import { useSaves } from '@/context/SavesContext';
 import { useVitality } from '@/context/VitalityContext';
-import { colors, spacing } from '@/lib/theme';
+import { useTheme } from '@/design/ThemeProvider';
+import { useI18n } from '@/i18n';
+
+function greetingKey(hour: number) {
+  if (hour < 5) return 'home.greetingNight' as const;
+  if (hour < 11) return 'home.greetingMorning' as const;
+  if (hour < 17) return 'home.greetingAfternoon' as const;
+  if (hour < 22) return 'home.greetingEvening' as const;
+  return 'home.greetingNight' as const;
+}
 
 export default function HomeScreen() {
   const { character, loading } = useCharacterContext();
-  const { vitality, demoFatigue, demoLateNight, demoRecover } = useVitality();
+  const { vitality } = useVitality();
+  const { todos, stepsToday, toggleTodo } = useProgress();
+  const { items: saves } = useSaves();
+  const { theme, themeId, cycleTheme, setThemeId, themes } = useTheme();
+  const { t, locale, toggleLocale } = useI18n();
+
+  const openTodos = todos.filter((x) => !x.done).slice(0, 3);
+  const previewTodos = (openTodos.length ? openTodos : todos.slice(0, 3)).slice(0, 3);
+  const doneCount = todos.filter((x) => x.done).length;
+  const totalCount = Math.max(todos.length, previewTodos.length);
+  const stepGoal = 8000;
+  const recentSaves = saves.slice(0, 3);
+  const hour = new Date().getHours();
 
   if (loading) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator color={colors.ink} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.bg }}>
+        <ActivityIndicator color={theme.colors.primary} />
       </View>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.brand}>Liffform</Text>
-        <Text style={styles.tagline}>
-          {character
-            ? vitality.hint
-            : '写真からキャラをつくり、リンクもアプリ内で見る。'}
-        </Text>
-      </View>
-
-      {character ? (
-        <View style={styles.body}>
-          <CharacterStage
-            character={character}
-            interactive
-            vitalityBand={vitality.band}
-            celebrateToken={vitality.celebrateToken}
-            energy={vitality.energy}
-            moodLabel={vitality.label}
-            caption={
-              vitality.lateNight
-                ? '夜更かしモード · ローカル時刻ヒューリスティック'
-                : vitality.lowActivity
-                  ? '低活動 · 歩数か ToDo で回復'
-                  : character.generationMode === 'ai'
-                    ? 'AI stylize'
-                    : 'Placeholder avatar · 3D CG は後続'
-            }
-          />
-          <View style={styles.actions}>
-            <Button label="着せ替え" onPress={() => router.push('/dress-up')} />
-            <Button label="キャラを作り直す" variant="secondary" onPress={() => router.push('/create')} />
-          </View>
-          <View style={styles.demoRow}>
-            <Text style={styles.demoTitle}>状態デモ</Text>
-            <View style={styles.demoButtons}>
-              <Button label="お疲れ" variant="ghost" onPress={demoFatigue} style={styles.demoBtn} />
-              <Button label="夜更かし" variant="ghost" onPress={demoLateNight} style={styles.demoBtn} />
-              <Button label="よろこび" variant="ghost" onPress={demoRecover} style={styles.demoBtn} />
+    <PatternBackdrop>
+      <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+        <ScrollView
+          contentContainerStyle={{
+            paddingHorizontal: theme.spacing.lg,
+            paddingBottom: theme.spacing.xxl + (theme.glass.floatingTab ? 72 : 0),
+            gap: theme.spacing.md,
+          }}
+          showsVerticalScrollIndicator={false}
+        >
+          <View
+            style={{
+              paddingTop: theme.spacing.md,
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              gap: theme.spacing.md,
+            }}
+          >
+            <View style={{ flex: 1, gap: 4 }}>
+              <ThemedText typo="brand">{t('app.name')}</ThemedText>
+              <ThemedText typo="greeting">
+                {t(greetingKey(hour))}
+                {character ? `, ${character.name}` : ''}
+              </ThemedText>
+              <ThemedText typo="subtitle" color="secondary">
+                {character
+                  ? t('home.subtitleWithName', { name: character.name })
+                  : t('home.subtitleEmpty')}
+              </ThemedText>
+            </View>
+            <View style={{ gap: theme.spacing.xs, alignItems: 'flex-end' }}>
+              <Pressable
+                onPress={cycleTheme}
+                style={{
+                  backgroundColor: theme.colors.glassStrong,
+                  borderRadius: theme.radii.pill,
+                  paddingHorizontal: theme.spacing.sm + 2,
+                  paddingVertical: 6,
+                  borderWidth: theme.glass.borderWidth,
+                  borderColor: theme.colors.glassBorder,
+                  ...theme.shadow.soft,
+                }}
+              >
+                <ThemedText typo="caption" color="ink">
+                  {t(themes.find((x) => x.id === themeId)?.labelKey ?? 'theme.default')}
+                </ThemedText>
+              </Pressable>
+              <Pressable onPress={toggleLocale}>
+                <ThemedText typo="caption" color="link">
+                  {locale.toUpperCase()}
+                </ThemedText>
+              </Pressable>
             </View>
           </View>
-        </View>
-      ) : (
-        <View style={styles.empty}>
-          <Text style={styles.emptyTitle}>キャラがまだありません</Text>
-          <Text style={styles.emptyBody}>
-            写真やイラストからアバターを作成できます。見た目の本格 3D 化は後続です。
-          </Text>
-          <Button label="キャラをつくる" onPress={() => router.push('/create')} />
-        </View>
-      )}
-    </SafeAreaView>
+
+          {character ? (
+            <>
+              <RoomStage
+                character={character}
+                vitalityBand={vitality.band}
+                energy={vitality.energy}
+                speech={t('home.speech')}
+                onPressCharacter={() => router.push('/dress-up')}
+              />
+
+              <Card>
+                <Pressable onPress={() => router.push('/todos')} style={{ gap: theme.spacing.sm }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <ThemedText typo="title">{t('home.todayTitle')}</ThemedText>
+                    <ThemedText typo="caption" color="secondary">
+                      {t('home.todayProgress', {
+                        done: doneCount,
+                        total: totalCount || 0,
+                      })}
+                    </ThemedText>
+                  </View>
+                  <ProgressBar value={doneCount} max={Math.max(totalCount, 1)} />
+                  {previewTodos.length === 0 ? (
+                    <ThemedText typo="body" color="tertiary">
+                      {t('home.todayEmpty')}
+                    </ThemedText>
+                  ) : (
+                    previewTodos.map((todo) => (
+                      <Pressable
+                        key={todo.id}
+                        onPress={() => toggleTodo(todo.id)}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          gap: theme.spacing.sm,
+                          paddingVertical: theme.spacing.xs,
+                        }}
+                      >
+                        <View
+                          style={{
+                            width: 22,
+                            height: 22,
+                            borderRadius: theme.radii.pill,
+                            borderWidth: 1.5,
+                            borderColor: todo.done ? theme.colors.primary : theme.colors.borderStrong,
+                            backgroundColor: todo.done ? theme.colors.primary : 'transparent',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {todo.done ? (
+                            <ThemedText typo="caption" color="inverse">
+                              ✓
+                            </ThemedText>
+                          ) : null}
+                        </View>
+                        <ThemedText
+                          typo="body"
+                          color={todo.done ? 'tertiary' : 'ink'}
+                          style={todo.done ? { textDecorationLine: 'line-through' } : undefined}
+                        >
+                          {todo.title}
+                        </ThemedText>
+                      </Pressable>
+                    ))
+                  )}
+                </Pressable>
+              </Card>
+
+              <Card>
+                <Pressable
+                  onPress={() => router.push('/todos')}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}
+                >
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <ThemedText typo="title">{t('home.stepsTitle')}</ThemedText>
+                    <ThemedText typo="caption" color="secondary">
+                      {t('home.stepsGoal')}
+                    </ThemedText>
+                    <ThemedText typo="metric" color="primary">
+                      {t('home.stepsValue', {
+                        current: stepsToday.toLocaleString(locale === 'ja' ? 'ja-JP' : 'en-US'),
+                        goal: stepGoal.toLocaleString(locale === 'ja' ? 'ja-JP' : 'en-US'),
+                      })}
+                    </ThemedText>
+                  </View>
+                  <CircularProgress value={stepsToday} max={stepGoal} label={String(Math.min(stepsToday, stepGoal))} />
+                </Pressable>
+              </Card>
+
+              <Card>
+                <View style={{ gap: theme.spacing.sm }}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <ThemedText typo="title">{t('home.savedTitle')}</ThemedText>
+                    <Pressable onPress={() => router.push('/saves')}>
+                      <ThemedText typo="caption" color="link">
+                        {t('home.savedViewAll')}
+                      </ThemedText>
+                    </Pressable>
+                  </View>
+                  {recentSaves.length === 0 ? (
+                    <ThemedText typo="body" color="tertiary">
+                      {t('home.savedEmpty')}
+                    </ThemedText>
+                  ) : (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                      <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
+                        {recentSaves.map((item) => (
+                          <Pressable
+                            key={item.id}
+                            onPress={() => router.push('/saves')}
+                            style={{
+                              width: 132,
+                              backgroundColor: theme.colors.surfaceMuted,
+                              borderRadius: theme.radii.md,
+                              padding: theme.spacing.sm,
+                              gap: 6,
+                              borderWidth: StyleSheet.hairlineWidth,
+                              borderColor: theme.colors.border,
+                            }}
+                          >
+                            <View
+                              style={{
+                                height: 64,
+                                borderRadius: theme.radii.sm,
+                                backgroundColor: theme.colors.primarySoft,
+                              }}
+                            />
+                            <ThemedText typo="label" numberOfLines={2}>
+                              {item.title}
+                            </ThemedText>
+                            <ThemedText typo="caption" color="tertiary" numberOfLines={1}>
+                              {t('home.savedMeta', {
+                                source: item.source,
+                                when: 'today',
+                              })}
+                            </ThemedText>
+                          </Pressable>
+                        ))}
+                      </View>
+                    </ScrollView>
+                  )}
+                </View>
+              </Card>
+
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs }}>
+                {themes.map((pack) => (
+                  <Pressable
+                    key={pack.id}
+                    onPress={() => setThemeId(pack.id)}
+                    style={{
+                      paddingHorizontal: theme.spacing.sm + 2,
+                      paddingVertical: 6,
+                      borderRadius: theme.radii.pill,
+                      backgroundColor:
+                        pack.id === themeId ? theme.colors.glassStrong : theme.colors.glass,
+                      borderWidth: theme.glass.borderWidth,
+                      borderColor:
+                        pack.id === themeId ? theme.colors.glassHighlight : theme.colors.glassBorder,
+                    }}
+                  >
+                    <ThemedText typo="caption" color="ink">
+                      {t(pack.labelKey)}
+                      {pack.incomplete ? ` · ${t('theme.incomplete')}` : ''}
+                    </ThemedText>
+                  </Pressable>
+                ))}
+              </View>
+            </>
+          ) : (
+            <Card>
+              <View style={{ gap: theme.spacing.md }}>
+                <ThemedText typo="title">{t('home.subtitleEmpty')}</ThemedText>
+                <ThemedText typo="body" color="secondary">
+                  {t('app.tagline')}
+                </ThemedText>
+                <Button label={t('home.createCta')} onPress={() => router.push('/create')} />
+              </View>
+            </Card>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </PatternBackdrop>
   );
 }
-
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.bg,
-    paddingHorizontal: spacing.lg,
-  },
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bg,
-  },
-  header: {
-    paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
-    gap: spacing.sm,
-  },
-  brand: {
-    fontSize: 28,
-    fontWeight: '600',
-    letterSpacing: -0.6,
-    color: colors.ink,
-  },
-  tagline: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.inkSecondary,
-    maxWidth: 340,
-  },
-  body: {
-    flex: 1,
-    gap: spacing.md,
-    paddingBottom: spacing.md,
-  },
-  actions: {
-    gap: spacing.sm,
-  },
-  demoRow: {
-    gap: 2,
-    paddingTop: spacing.xs,
-  },
-  demoTitle: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: colors.inkTertiary,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  demoButtons: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-    gap: spacing.xs,
-  },
-  demoBtn: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 8,
-  },
-  empty: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: spacing.md,
-    paddingBottom: spacing.xxl,
-  },
-  emptyTitle: {
-    fontSize: 22,
-    fontWeight: '600',
-    letterSpacing: -0.3,
-    color: colors.ink,
-  },
-  emptyBody: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.inkSecondary,
-    marginBottom: spacing.sm,
-  },
-});

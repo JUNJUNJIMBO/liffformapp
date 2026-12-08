@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
+import { Pressable, type PressableProps } from 'react-native';
 
-import { colors, radii, spacing } from '@/lib/theme';
+import { ThemedText } from '@/components/ui/ThemedText';
+import { useTheme } from '@/design/ThemeProvider';
 
-type Variant = 'primary' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'glass';
 
 type Props = PressableProps & {
   label: string;
@@ -10,67 +11,44 @@ type Props = PressableProps & {
 };
 
 export function Button({ label, variant = 'primary', disabled, style, ...rest }: Props) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  const isGlass = variant === 'glass' || (variant === 'secondary' && theme.patterns.stageFrame === 'glass');
+
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       style={({ pressed }) => [
-        styles.base,
-        variant === 'primary' && styles.primary,
-        variant === 'secondary' && styles.secondary,
-        variant === 'ghost' && styles.ghost,
-        (pressed || disabled) && styles.pressed,
+        {
+          borderRadius: theme.radii.pill,
+          paddingVertical: theme.spacing.md - 2,
+          paddingHorizontal: theme.spacing.lg,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor:
+            variant === 'primary'
+              ? c.primary
+              : isGlass
+                ? c.glassStrong
+                : variant === 'ghost'
+                  ? 'transparent'
+                  : c.surface,
+          borderWidth: variant === 'ghost' ? 0 : theme.glass.borderWidth,
+          borderColor: isGlass || variant === 'secondary' ? c.glassBorder : c.borderStrong,
+          opacity: pressed || disabled ? 0.72 : 1,
+          ...(isGlass || variant === 'primary' ? theme.shadow.soft : null),
+        },
         typeof style === 'function' ? undefined : style,
       ]}
       {...rest}
     >
-      <Text
-        style={[
-          styles.label,
-          variant === 'primary' && styles.labelPrimary,
-          variant === 'secondary' && styles.labelSecondary,
-          variant === 'ghost' && styles.labelGhost,
-        ]}
+      <ThemedText
+        typo="button"
+        color={variant === 'primary' ? 'inverse' : variant === 'ghost' ? 'link' : 'ink'}
       >
         {label}
-      </Text>
+      </ThemedText>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: radii.sm,
-    paddingVertical: 14,
-    paddingHorizontal: spacing.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primary: {
-    backgroundColor: colors.ink,
-  },
-  secondary: {
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.borderStrong,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-  },
-  pressed: {
-    opacity: 0.72,
-  },
-  label: {
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  labelPrimary: {
-    color: colors.white,
-  },
-  labelSecondary: {
-    color: colors.ink,
-  },
-  labelGhost: {
-    color: colors.link,
-  },
-});
