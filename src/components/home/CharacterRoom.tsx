@@ -6,6 +6,8 @@ import { router } from 'expo-router';
 import { ActivityCard } from '@/components/home/ActivityCard';
 import { CharacterSpeechBubble } from '@/components/home/CharacterSpeechBubble';
 import { OrbitCharacter } from '@/components/home/OrbitCharacter';
+import { RoomFurnitureLayer } from '@/components/home/RoomFurnitureLayer';
+import { useRoomDecor } from '@/context/RoomDecorContext';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
 
@@ -30,6 +32,7 @@ export function CharacterRoom({
 }: Props) {
   const { theme } = useTheme();
   const { t } = useI18n();
+  const { placed } = useRoomDecor();
 
   return (
     <View
@@ -41,13 +44,17 @@ export function CharacterRoom({
       }}
     >
       <ImageBackground source={roomSource} style={{ minHeight: 390 }} resizeMode="cover">
-        {/* soft top wash so floating cards read clearly */}
         <View
           style={{
-            ...StyleSheetAbsFill,
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
             backgroundColor: 'rgba(244,241,234,0.08)',
           }}
         />
+        <RoomFurnitureLayer placed={placed} />
 
         <View style={{ padding: 12, gap: 8, flex: 1 }}>
           <ActivityCard
@@ -75,7 +82,7 @@ export function CharacterRoom({
               <RoundIconButton
                 icon={<Armchair size={18} color={theme.colors.ink} strokeWidth={1.7} />}
                 label={t('home.editRoom')}
-                onPress={() => router.push('/me')}
+                onPress={() => router.push('/edit-room')}
               />
             </View>
 
@@ -83,8 +90,16 @@ export function CharacterRoom({
               <CharacterSpeechBubble text={speech} />
             </View>
 
-            <View style={{ alignItems: 'center', paddingBottom: 8 }}>
-              <OrbitCharacter size={210} onPress={onTapCharacter} />
+            <View
+              style={{
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                paddingBottom: 8,
+                minHeight: 230,
+                overflow: 'visible',
+              }}
+            >
+              <OrbitCharacter size={188} patrolRange={96} onPress={onTapCharacter} />
             </View>
           </View>
         </View>
@@ -92,14 +107,6 @@ export function CharacterRoom({
     </View>
   );
 }
-
-const StyleSheetAbsFill = {
-  position: 'absolute' as const,
-  top: 0,
-  right: 0,
-  bottom: 0,
-  left: 0,
-};
 
 function RoundIconButton({
   icon,

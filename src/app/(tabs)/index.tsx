@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,6 +8,9 @@ import { MoodCard, type HomeMood } from '@/components/home/MoodCard';
 import { SavedContentSection } from '@/components/home/SavedContentSection';
 import { TodoCard } from '@/components/home/TodoCard';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
+import { useDiary } from '@/context/DiaryContext';
+import { useStreak } from '@/context/StreakContext';
+import { useVitality } from '@/context/VitalityContext';
 import {
   DUMMY_MISSIONS_DONE,
   DUMMY_MISSIONS_TOTAL,
@@ -20,6 +23,8 @@ import {
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
 import type { MessageKey } from '@/i18n/locales/ja';
+import { buildCharacterTips } from '@/lib/character-tips';
+import { scheduleCharacterTipNotification } from '@/lib/local-notifications';
 
 function greetingKey(hour: number): MessageKey {
   if (hour < 5) return 'home.greetingNight';
@@ -29,26 +34,69 @@ function greetingKey(hour: number): MessageKey {
   return 'home.greetingNight';
 }
 
-function speechFor(hour: number, tapped: boolean, mood: HomeMood): MessageKey {
-  if (tapped) return 'home.speech.tap';
-  if (mood === 'tired') return 'home.speech.rest';
-  if (mood === 'great' || mood === 'good') return 'home.speech.happy';
-  if (hour >= 6 && hour < 17) return 'home.speech.weather';
-  return 'home.speech.default';
-}
-
 export default function HomeScreen() {
   const { theme } = useTheme();
   const { t } = useI18n();
+  const { loginStreak, todoStreak } = useStreak();
+  const { vitality } = useVitality();
+  const { todayEntry } = useDiary();
   const [todos, setTodos] = useState<HomeTodo[]>(DUMMY_TODOS);
   const [mood, setMood] = useState<HomeMood>('great');
-  const [tapped, setTapped] = useState(false);
+  const [tappedUntil, setTappedUntil] = useState(0);
+  const [tipIndex, setTipIndex] = useState(0);
 
   const hour = useMemo(() => new Date().getHours(), []);
+  const unfinished = todos.filter((x) => !x.done).length;
+
+  const tips = useMemo(
+    () =>
+      buildCharacterTips({
+        loginStreak,
+        todoStreak,
+        vitalityBand: vitality.band,
+        todayMood: todayEntry?.mood ?? (mood === 'okay' ? 'ok' : mood),
+        lowActivity: DUMMY_STEPS < DUMMY_STEP_GOAL * 0.5 || vitality.lowActivity,
+        unfinishedTodos: unfinished,
+      }),
+    [loginStreak, mood, todayEntry?.mood, todoStreak, unfinished, vitality.band, vitality.lowActivity],
+  );
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setTipIndex((i) => (tips.length ? (i + 1) % tips.length : 0));
+    }, 9000);
+    return () => clearInterval(id);
+  }, [tips.length]);
+
+  useEffect(() => {
+    if (!tips.length) return;
+    const tip = tips[0];
+    const body = t(tip.key, tip.vars);
+    void scheduleCharacterTipNotification(body, 50);
+    // Schedule once per tip identity, not on every tips array recreate.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tips[0]?.id, t]);
+
+  useEffect(() => {
+    if (!tappedUntil) return;
+    const wait = Math.max(0, tappedUntil - Date.now());
+    const id = setTimeout(() => setTappedUntil(0), wait);
+    return () => clearTimeout(id);
+  }, [tappedUntil]);
+
+  const speech = useMemo(() => {
+    if (tappedUntil) return t('home.speech.tap');
+    const tip = tips[tipIndex % Math.max(tips.length, 1)];
+    if (tip) return t(tip.key, tip.vars);
+    if (mood === 'tired') return t('home.speech.rest');
+    if (mood === 'great' || mood === 'good') return t('home.speech.happy');
+    if (hour >= 6 && hour < 17) return t('home.speech.weather');
+    return t('home.speech.default');
+  }, [hour, mood, t, tappedUntil, tipIndex, tips]);
 
   const toggleTodo = (id: string) => {
     setTodos((prev) => prev.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo)));
-    setTapped(true);
+    setTappedUntil(Date.now() + 3500);
   };
 
   return (
@@ -69,12 +117,12 @@ export default function HomeScreen() {
           />
 
           <CharacterRoom
-            speech={t(speechFor(hour, tapped, mood))}
+            speech={speech}
             steps={DUMMY_STEPS}
             stepGoal={DUMMY_STEP_GOAL}
             missionsDone={DUMMY_MISSIONS_DONE}
             missionsTotal={DUMMY_MISSIONS_TOTAL}
-            onTapCharacter={() => setTapped(true)}
+            onTapCharacter={() => setTappedUntil(Date.now() + 3500)}
           />
 
           <SavedContentSection items={DUMMY_SAVED} />

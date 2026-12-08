@@ -47,6 +47,14 @@
       "expo-asset",
       "expo-image",
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#B9C7B0",
+          "defaultChannel": "character-tips"
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "写真からあなたのかわいいキャラを作るために、フォトライブラリへのアクセスが必要です。",

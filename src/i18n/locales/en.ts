@@ -39,6 +39,14 @@ export const en: Messages = {
   'home.speech.rest': 'Let’s take a short break.',
   'home.speech.weather': 'Nice weather today.',
 
+  'room.title': 'Edit room',
+  'room.subtitle': 'Place a few pieces and keep the room calm.',
+  'room.hint': '{count} placed',
+  'room.on': 'On',
+  'room.off': 'Off',
+  'room.notifyScheduled': 'A character tip was scheduled',
+  'room.notifyUnavailable': 'Local notifications are unavailable here',
+
   'theme.label': 'Theme',
   'theme.default': 'Orbit',
   'theme.dark': 'Night',

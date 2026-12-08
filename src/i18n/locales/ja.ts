@@ -37,6 +37,14 @@ export const ja = {
   'home.speech.rest': '少し休憩しよう。',
   'home.speech.weather': '今日はいい天気だね。',
 
+  'room.title': '部屋の模様替え',
+  'room.subtitle': '家具を置いて、静かな部屋をつくろう。',
+  'room.hint': '配置中 {count} 点',
+  'room.on': '配置中',
+  'room.off': 'しまう',
+  'room.notifyScheduled': 'キャラからのお知らせを予約しました',
+  'room.notifyUnavailable': 'この環境ではローカル通知は使えません',
+
   'theme.label': 'テーマ',
   'theme.default': 'Orbit',
   'theme.dark': 'Night',

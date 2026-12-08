@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CharacterProvider } from '@/context/CharacterContext';
 import { DiaryProvider } from '@/context/DiaryContext';
 import { ProgressProvider } from '@/context/ProgressContext';
+import { RoomDecorProvider } from '@/context/RoomDecorContext';
 import { SavesProvider } from '@/context/SavesContext';
 import { StreakProvider } from '@/context/StreakContext';
 import { VitalityProvider } from '@/context/VitalityContext';
@@ -53,6 +54,7 @@ function RootNavigation() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="create" options={{ title: t('create.title') }} />
         <Stack.Screen name="dress-up" options={{ title: t('dressup.title') }} />
+        <Stack.Screen name="edit-room" options={{ title: t('room.title') }} />
         <Stack.Screen
           name="shareintent"
           options={{
@@ -86,7 +88,9 @@ export default function RootLayout() {
                     <StreakProvider>
                       <DiaryProvider>
                         <SavesProvider>
-                          <RootNavigation />
+                          <RoomDecorProvider>
+                            <RootNavigation />
+                          </RoomDecorProvider>
                         </SavesProvider>
                       </DiaryProvider>
                     </StreakProvider>
