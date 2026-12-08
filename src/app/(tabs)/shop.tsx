@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 
 import { WishlistSection } from '@/components/shop/WishlistSection';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { OrbitEmptyState } from '@/components/ui/OrbitEmptyState';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
@@ -50,6 +51,21 @@ export default function ShopScreen() {
             </ThemedText>
             <Button label={t('home.dressUp')} onPress={() => router.push('/dress-up')} />
             <Button label={t('home.editRoom')} onPress={() => router.push('/edit-room')} />
+          </View>
+
+          <View style={{ gap: theme.spacing.sm }}>
+            <ThemedText typo="label" color="tertiary">
+              {t('shop.iapLabel')}
+            </ThemedText>
+            <Card>
+              <View style={{ gap: theme.spacing.sm }}>
+                <ThemedText typo="title">{t('shop.iapTitle')}</ThemedText>
+                <ThemedText typo="caption" color="secondary">
+                  {t('shop.iapBody')}
+                </ThemedText>
+                <Button label={t('shop.iapCta')} variant="ghost" disabled />
+              </View>
+            </Card>
           </View>
         </ScrollView>
       </SafeAreaView>

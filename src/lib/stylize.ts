@@ -1,11 +1,12 @@
+import { extractPaletteFromPhoto, type PaletteMood } from '@/lib/photo-palette';
 import type { CharacterPalette } from '@/types/character';
 
 /**
  * Character generation.
  * - If EXPO_PUBLIC_OPENAI_API_KEY (or EXPO_PUBLIC_IMAGE_API_KEY) is set, call a
  *   real image stylization endpoint.
- * - Otherwise, produce a deterministic local palette + keep the source image as
- *   a soft "stylized" face for the Memoji-like body.
+ * - Otherwise, extract a simple designer-toy palette/mood from the photo and keep
+ *   the source image as the soft face on IdleCharacter (not realistic 3D).
  */
 
 const OPENAI_KEY = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
@@ -16,6 +17,7 @@ export type GenerationResult = {
   faceUri: string;
   palette: CharacterPalette;
   mode: 'ai' | 'stylize';
+  mood?: PaletteMood;
 };
 
 const PALETTE_PRESETS: CharacterPalette[] = [
@@ -85,7 +87,7 @@ async function generateWithOpenAI(imageUri: string): Promise<GenerationResult | 
 
     if (!response.ok) return null;
     const data = (await response.json()) as {
-      data?: Array<{ url?: string; b64_json?: string }>;
+      data?: { url?: string; b64_json?: string }[];
     };
     const first = data.data?.[0];
     if (first?.url) {
@@ -144,15 +146,32 @@ async function waitForStylizeBeat() {
 export async function generateCharacterFromImage(imageUri: string): Promise<GenerationResult> {
   const ai =
     (await generateWithCustomApi(imageUri)) ?? (await generateWithOpenAI(imageUri));
-  if (ai) return ai;
+  if (ai) {
+    const local = await extractPaletteFromPhoto(imageUri);
+    return { ...ai, palette: ai.palette ?? local.palette, mood: local.mood };
+  }
 
   await waitForStylizeBeat();
+  const { palette, mood } = await extractPaletteFromPhoto(imageUri);
   return {
     faceUri: imageUri,
-    palette: pickPalette(imageUri),
+    palette,
+    mood,
     mode: 'stylize',
   };
 }
+
+/** Draft-only: palette/mood from photo without committing a character. */
+export async function draftPaletteFromPhoto(imageUri: string): Promise<PhotoPaletteDraft> {
+  const { palette, mood } = await extractPaletteFromPhoto(imageUri);
+  return { palette, mood, faceUri: imageUri };
+}
+
+export type PhotoPaletteDraft = {
+  faceUri: string;
+  palette: CharacterPalette;
+  mood: PaletteMood;
+};
 
 export function hasAiGenerationConfigured(): boolean {
   return Boolean(OPENAI_KEY || (IMAGE_API_URL && IMAGE_API_KEY));

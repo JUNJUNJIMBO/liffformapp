@@ -2,7 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Asset } from 'expo-asset';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -12,27 +12,77 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { IdleCharacter } from '@/components/IdleCharacter';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
 import { useCharacterContext } from '@/context/CharacterContext';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
-import { generateCharacterFromImage, hasAiGenerationConfigured } from '@/lib/stylize';
+import type { PaletteMood } from '@/lib/photo-palette';
+import {
+  draftPaletteFromPhoto,
+  generateCharacterFromImage,
+  hasAiGenerationConfigured,
+  type PhotoPaletteDraft,
+} from '@/lib/stylize';
 import type { CharacterProfile } from '@/types/character';
 
 /** Mii-ne continuity: beige hoodie + headphones from day one. */
 const DEFAULT_OUTFIT_ID = 'outfit-hoodie';
 const DEFAULT_ACCESSORY_ID = 'acc-headphones';
 
+function moodKey(mood: PaletteMood) {
+  if (mood === 'warm') return 'create.moodWarm' as const;
+  if (mood === 'cool') return 'create.moodCool' as const;
+  if (mood === 'bright') return 'create.moodBright' as const;
+  return 'create.moodSoft' as const;
+}
+
 export default function CreateScreen() {
   const { theme } = useTheme();
   const { t } = useI18n();
   const { upsert } = useCharacterContext();
   const [pickedUri, setPickedUri] = useState<string | null>(null);
+  const [draft, setDraft] = useState<PhotoPaletteDraft | null>(null);
+  const [draftBusy, setDraftBusy] = useState(false);
   const [name, setName] = useState('マイキャラ');
   const [busy, setBusy] = useState(false);
   const aiReady = hasAiGenerationConfigured();
+
+  useEffect(() => {
+    if (!pickedUri) {
+      setDraft(null);
+      return;
+    }
+    let alive = true;
+    setDraftBusy(true);
+    void draftPaletteFromPhoto(pickedUri)
+      .then((next) => {
+        if (alive) setDraft(next);
+      })
+      .finally(() => {
+        if (alive) setDraftBusy(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [pickedUri]);
+
+  const previewCharacter = useMemo<CharacterProfile | null>(() => {
+    if (!draft) return null;
+    return {
+      id: 'draft',
+      name: name.trim() || t('create.defaultName'),
+      faceUri: draft.faceUri,
+      generationMode: 'stylize',
+      palette: draft.palette,
+      createdAt: new Date().toISOString(),
+      equippedOutfitId: DEFAULT_OUTFIT_ID,
+      equippedAccessoryId: DEFAULT_ACCESSORY_ID,
+    };
+  }, [draft, name, t]);
 
   async function useSampleImage() {
     const asset = Asset.fromModule(require('../../assets/sample-face.png'));
@@ -85,7 +135,7 @@ export default function CreateScreen() {
         name: name.trim() || t('create.defaultName'),
         faceUri: generated.faceUri,
         generationMode: generated.mode,
-        palette: generated.palette,
+        palette: draft?.palette ?? generated.palette,
         createdAt: new Date().toISOString(),
         equippedOutfitId: DEFAULT_OUTFIT_ID,
         equippedAccessoryId: DEFAULT_ACCESSORY_ID,
@@ -125,7 +175,7 @@ export default function CreateScreen() {
 
           <View
             style={{
-              height: 300,
+              height: 220,
               borderRadius: theme.radii.xl,
               backgroundColor: theme.colors.stage,
               borderWidth: 1,
@@ -167,6 +217,64 @@ export default function CreateScreen() {
             />
           </View>
           <Button label={t('create.sample')} variant="ghost" onPress={() => void useSampleImage()} />
+
+          {pickedUri ? (
+            <Card>
+              <View style={{ gap: theme.spacing.sm, alignItems: 'center' }}>
+                <ThemedText typo="title">{t('create.draftTitle')}</ThemedText>
+                <ThemedText typo="caption" color="secondary" style={{ textAlign: 'center' }}>
+                  {t('create.draftBody')}
+                </ThemedText>
+                {draftBusy ? (
+                  <ActivityIndicator color={theme.colors.primaryDeep} />
+                ) : previewCharacter ? (
+                  <>
+                    <View
+                      style={{
+                        width: '100%',
+                        alignItems: 'center',
+                        backgroundColor: draft?.palette.glow ?? theme.colors.stage,
+                        borderRadius: theme.radii.lg,
+                        paddingVertical: theme.spacing.md,
+                      }}
+                    >
+                      <IdleCharacter character={previewCharacter} size={200} pose="idle" />
+                    </View>
+                    <ThemedText typo="label" color="secondary">
+                      {t('create.moodLabel')}: {t(moodKey(draft!.mood))}
+                    </ThemedText>
+                    <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+                      {(
+                        [
+                          ['skin', draft!.palette.skin],
+                          ['hair', draft!.palette.hair],
+                          ['blush', draft!.palette.blush],
+                          ['body', draft!.palette.body],
+                          ['glow', draft!.palette.glow],
+                        ] as const
+                      ).map(([key, color]) => (
+                        <View key={key} style={{ alignItems: 'center', gap: 4 }}>
+                          <View
+                            style={{
+                              width: 28,
+                              height: 28,
+                              borderRadius: 14,
+                              backgroundColor: color,
+                              borderWidth: 1,
+                              borderColor: theme.colors.border,
+                            }}
+                          />
+                          <ThemedText typo="caption" color="tertiary">
+                            {t(`create.swatch.${key}`)}
+                          </ThemedText>
+                        </View>
+                      ))}
+                    </View>
+                  </>
+                ) : null}
+              </View>
+            </Card>
+          ) : null}
 
           <ThemedText typo="label" color="tertiary">
             {t('create.nameLabel')}
