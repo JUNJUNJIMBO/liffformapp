@@ -74,6 +74,10 @@ function RootNavigation() {
         <Stack.Screen name="dress-up" options={{ title: t('dressup.title') }} />
         <Stack.Screen name="edit-room" options={{ title: t('room.title') }} />
         <Stack.Screen name="legal/[doc]" options={{ title: t('legal.title') }} />
+        <Stack.Screen name="calendar-sync" options={{ title: t('sync.title') }} />
+        <Stack.Screen name="calendar-import" options={{ title: t('sync.previewTitle') }} />
+        <Stack.Screen name="maps-share" options={{ title: t('mapsShare.title') }} />
+        <Stack.Screen name="todo-import" options={{ title: t('todoImport.title') }} />
         <Stack.Screen
           name="shareintent"
           options={{

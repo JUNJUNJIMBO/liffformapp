@@ -102,6 +102,20 @@ export default function MeScreen() {
 
           <Card>
             <View style={{ gap: theme.spacing.sm }}>
+              <ThemedText typo="title">{t('todoImport.title')}</ThemedText>
+              <ThemedText typo="caption" color="secondary">
+                {t('todoImport.subtitle')}
+              </ThemedText>
+              <Button
+                label={t('todoImport.title')}
+                variant="secondary"
+                onPress={() => router.push('/todo-import')}
+              />
+            </View>
+          </Card>
+
+          <Card>
+            <View style={{ gap: theme.spacing.sm }}>
               <ThemedText typo="title">{t('legal.section')}</ThemedText>
               <Button
                 label={t('legal.privacy')}

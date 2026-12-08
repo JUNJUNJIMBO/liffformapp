@@ -16,6 +16,7 @@ export const BACKUP_STORAGE_KEYS = [
   'little-orbit.calendar.events.v1',
   'little-orbit.calendar.attachments.v1',
   'little-orbit.calendar.decor.v1',
+  'little-orbit.calendar.sync.v1',
   // library / shopping / legacy saves
   'little-orbit.library.v1',
   'liffform.saves.v1',

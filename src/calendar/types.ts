@@ -17,6 +17,17 @@ export type CalendarRecurrence = {
   until?: string;
 };
 
+export type CalendarEventSourceProvider = 'local' | 'ics' | 'google' | 'apple';
+
+export type CalendarEventSource = {
+  provider: CalendarEventSourceProvider;
+  /** External stable id (ICS UID, Google event id, …). */
+  externalId: string;
+  calendarId?: string;
+  externalUpdatedAt?: string;
+  calendarLabel?: string;
+};
+
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -31,6 +42,8 @@ export type CalendarEvent = {
   colorDayOverride?: string;
   /** Reserved for attachments phase. */
   attachmentIds: string[];
+  /** Optional external sync metadata (Phase A+: ICS / Google / Apple). */
+  source?: CalendarEventSource;
   createdAt: string;
   updatedAt: string;
 };

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import { router } from 'expo-router';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react-native';
 
 import { DayView } from '@/calendar/components/DayView';
@@ -116,21 +117,53 @@ export function CalendarScreen({ compact }: Props) {
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <ThemedText typo="title">{t('calendar.title')}</ThemedText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('calendar.addEvent')}
-          onPress={() => openCreate(focusDayKey)}
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: 18,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: theme.colors.primarySoft,
-          }}
-        >
-          <Plus size={18} color={theme.colors.ink} strokeWidth={1.8} />
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('mapsShare.open')}
+            onPress={() => router.push('/maps-share')}
+            style={{
+              paddingHorizontal: 10,
+              paddingVertical: 6,
+              borderRadius: theme.radii.pill,
+              backgroundColor: theme.colors.surfaceMuted,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+            }}
+          >
+            <ThemedText typo="caption">{t('mapsShare.open')}</ThemedText>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('sync.title')}
+            onPress={() => router.push('/calendar-sync')}
+            style={{
+              paddingHorizontal: 10,
+              paddingVertical: 6,
+              borderRadius: theme.radii.pill,
+              backgroundColor: theme.colors.surfaceMuted,
+              borderWidth: 1,
+              borderColor: theme.colors.border,
+            }}
+          >
+            <ThemedText typo="caption">{t('sync.short')}</ThemedText>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('calendar.addEvent')}
+            onPress={() => openCreate(focusDayKey)}
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 18,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: theme.colors.primarySoft,
+            }}
+          >
+            <Plus size={18} color={theme.colors.ink} strokeWidth={1.8} />
+          </Pressable>
+        </View>
       </View>
 
       <ViewSwitcher mode={viewMode} onChange={setViewMode} />

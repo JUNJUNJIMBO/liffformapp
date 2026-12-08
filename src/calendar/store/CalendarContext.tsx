@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { draftOntoExisting } from '@/calendar/sync/applyImport';
+import type { ExternalEventDraft } from '@/calendar/sync/types';
 import { loadCalendarEvents, saveCalendarEvents } from '@/calendar/store/storage';
 import type {
   CalendarEvent,
@@ -47,6 +49,13 @@ type CalendarContextValue = {
   copyEvent: (id: string) => void;
   pasteEvent: (dayKey: string) => void;
   undo: () => void;
+  /** Bulk apply ICS/external import (create + update). */
+  applyImportedEvents: (
+    create: CalendarEvent[],
+    updates: { id: string; draft: ExternalEventDraft }[],
+  ) => void;
+  /** Append a note line to an event (maps share, etc.). */
+  appendEventNote: (id: string, noteLine: string) => void;
 };
 
 const CalendarContext = createContext<CalendarContextValue | null>(null);
@@ -216,6 +225,51 @@ export function CalendarProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const applyImportedEvents = useCallback(
+    (create: CalendarEvent[], updates: { id: string; draft: ExternalEventDraft }[]) => {
+      setEvents((prev) => {
+        let next = [...prev];
+        for (const item of updates) {
+          const before = next.find((e) => e.id === item.id);
+          if (!before) continue;
+          const after = draftOntoExisting(before, item.draft);
+          pushUndo({ type: 'update', before, after });
+          next = next.map((e) => (e.id === item.id ? after : e));
+        }
+        for (const event of create) {
+          pushUndo({ type: 'create', event });
+          next = [event, ...next];
+        }
+        return next;
+      });
+    },
+    [pushUndo],
+  );
+
+  const appendEventNote = useCallback(
+    (id: string, noteLine: string) => {
+      const line = noteLine.trim();
+      if (!line) return;
+      setEvents((prev) => {
+        const before = prev.find((e) => e.id === id);
+        if (!before) return prev;
+        const notes = before.notes?.includes(line)
+          ? before.notes
+          : before.notes
+            ? `${before.notes}\n${line}`
+            : line;
+        const after: CalendarEvent = {
+          ...before,
+          notes,
+          updatedAt: new Date().toISOString(),
+        };
+        pushUndo({ type: 'update', before, after });
+        return prev.map((e) => (e.id === id ? after : e));
+      });
+    },
+    [pushUndo],
+  );
+
   const value = useMemo<CalendarContextValue>(
     () => ({
       ready,
@@ -236,6 +290,8 @@ export function CalendarProvider({ children }: { children: ReactNode }) {
       copyEvent,
       pasteEvent,
       undo,
+      applyImportedEvents,
+      appendEventNote,
     }),
     [
       ready,
@@ -254,6 +310,8 @@ export function CalendarProvider({ children }: { children: ReactNode }) {
       copyEvent,
       pasteEvent,
       undo,
+      applyImportedEvents,
+      appendEventNote,
     ],
   );
 
