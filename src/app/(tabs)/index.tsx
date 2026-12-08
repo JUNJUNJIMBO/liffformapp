@@ -5,10 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CharacterStage } from '@/components/CharacterStage';
 import { Button } from '@/components/ui/Button';
 import { useCharacterContext } from '@/context/CharacterContext';
+import { useVitality } from '@/context/VitalityContext';
 import { colors, spacing } from '@/lib/theme';
 
 export default function HomeScreen() {
   const { character, loading } = useCharacterContext();
+  const { vitality, demoFatigue, demoLateNight, demoRecover } = useVitality();
 
   if (loading) {
     return (
@@ -24,7 +26,7 @@ export default function HomeScreen() {
         <Text style={styles.brand}>Liffform</Text>
         <Text style={styles.tagline}>
           {character
-            ? 'キャラと保存コンテンツをひとつの場所で。'
+            ? vitality.hint
             : '写真からキャラをつくり、リンクもアプリ内で見る。'}
         </Text>
       </View>
@@ -34,13 +36,31 @@ export default function HomeScreen() {
           <CharacterStage
             character={character}
             interactive
+            vitalityBand={vitality.band}
+            celebrateToken={vitality.celebrateToken}
+            energy={vitality.energy}
+            moodLabel={vitality.label}
             caption={
-              character.generationMode === 'ai' ? 'AI stylize' : 'Placeholder avatar · 3D CG は後続'
+              vitality.lateNight
+                ? '夜更かしモード · ローカル時刻ヒューリスティック'
+                : vitality.lowActivity
+                  ? '低活動 · 歩数か ToDo で回復'
+                  : character.generationMode === 'ai'
+                    ? 'AI stylize'
+                    : 'Placeholder avatar · 3D CG は後続'
             }
           />
           <View style={styles.actions}>
             <Button label="着せ替え" onPress={() => router.push('/dress-up')} />
             <Button label="キャラを作り直す" variant="secondary" onPress={() => router.push('/create')} />
+          </View>
+          <View style={styles.demoRow}>
+            <Text style={styles.demoTitle}>状態デモ</Text>
+            <View style={styles.demoButtons}>
+              <Button label="お疲れ" variant="ghost" onPress={demoFatigue} style={styles.demoBtn} />
+              <Button label="夜更かし" variant="ghost" onPress={demoLateNight} style={styles.demoBtn} />
+              <Button label="よろこび" variant="ghost" onPress={demoRecover} style={styles.demoBtn} />
+            </View>
           </View>
         </View>
       ) : (
@@ -92,6 +112,26 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: spacing.sm,
+  },
+  demoRow: {
+    gap: 2,
+    paddingTop: spacing.xs,
+  },
+  demoTitle: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.inkTertiary,
+    letterSpacing: 0.4,
+    textTransform: 'uppercase',
+  },
+  demoButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    gap: spacing.xs,
+  },
+  demoBtn: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 8,
   },
   empty: {
     flex: 1,

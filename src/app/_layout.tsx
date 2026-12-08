@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { CharacterProvider } from '@/context/CharacterContext';
 import { ProgressProvider } from '@/context/ProgressContext';
 import { SavesProvider } from '@/context/SavesContext';
+import { VitalityProvider } from '@/context/VitalityContext';
 import { colors } from '@/lib/theme';
 
 export default function RootLayout() {
@@ -25,34 +26,36 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <CharacterProvider>
             <ProgressProvider>
-              <SavesProvider>
-                <StatusBar style="dark" />
-                <Stack
-                  screenOptions={{
-                    headerShadowVisible: false,
-                    headerStyle: { backgroundColor: colors.surface },
-                    headerTitleStyle: {
-                      fontWeight: '600',
-                      fontSize: 17,
-                      color: colors.ink,
-                    },
-                    headerTintColor: colors.ink,
-                    contentStyle: { backgroundColor: colors.bg },
-                  }}
-                >
-                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                  <Stack.Screen name="create" options={{ title: 'キャラをつくる' }} />
-                  <Stack.Screen name="dress-up" options={{ title: '着せ替え' }} />
-                  <Stack.Screen
-                    name="shareintent"
-                    options={{
-                      title: '共有から保存',
-                      presentation: 'modal',
-                      headerShown: false,
+              <VitalityProvider>
+                <SavesProvider>
+                  <StatusBar style="dark" />
+                  <Stack
+                    screenOptions={{
+                      headerShadowVisible: false,
+                      headerStyle: { backgroundColor: colors.surface },
+                      headerTitleStyle: {
+                        fontWeight: '600',
+                        fontSize: 17,
+                        color: colors.ink,
+                      },
+                      headerTintColor: colors.ink,
+                      contentStyle: { backgroundColor: colors.bg },
                     }}
-                  />
-                </Stack>
-              </SavesProvider>
+                  >
+                    <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                    <Stack.Screen name="create" options={{ title: 'キャラをつくる' }} />
+                    <Stack.Screen name="dress-up" options={{ title: '着せ替え' }} />
+                    <Stack.Screen
+                      name="shareintent"
+                      options={{
+                        title: '共有から保存',
+                        presentation: 'modal',
+                        headerShown: false,
+                      }}
+                    />
+                  </Stack>
+                </SavesProvider>
+              </VitalityProvider>
             </ProgressProvider>
           </CharacterProvider>
         </SafeAreaProvider>
