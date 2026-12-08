@@ -120,6 +120,44 @@ export function RoomFurnitureLayer({ placed }: Props) {
           }}
         />
       ) : null}
+
+      {has('frame') ? (
+        <View
+          style={{
+            position: 'absolute',
+            right: 36,
+            top: 92,
+            width: 42,
+            height: 52,
+            borderRadius: 4,
+            borderWidth: 2,
+            borderColor: '#C9BBA8',
+            backgroundColor: 'rgba(255,255,255,0.35)',
+          }}
+        />
+      ) : null}
+
+      {has('tray') ? (
+        <View style={{ position: 'absolute', left: 88, bottom: 52, alignItems: 'center' }}>
+          <View
+            style={{
+              width: 44,
+              height: 8,
+              borderRadius: 4,
+              backgroundColor: '#D8CDBD',
+            }}
+          />
+          <View style={{ width: 3, height: 22, backgroundColor: '#C9BBA8' }} />
+          <View
+            style={{
+              width: 28,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: '#B9A994',
+            }}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

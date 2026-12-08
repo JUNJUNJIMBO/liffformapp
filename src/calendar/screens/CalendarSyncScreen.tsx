@@ -7,6 +7,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { parseIcs } from '@/calendar/sync/ics/parseIcs';
 import { fetchIcsUrl } from '@/calendar/sync/ics/fetchIcsUrl';
+import { requestDeviceCalendarPermission } from '@/calendar/sync/apple/permissions';
+import {
+  isDeviceCalendarSupported,
+  listDeviceCalendars,
+  readDeviceEvents,
+  type DeviceCalendarInfo,
+} from '@/calendar/sync/apple/readDeviceEvents';
+import { getGoogleOAuthConfig, isGoogleOAuthConfigured } from '@/calendar/sync/google/scaffold';
 import { buildImportPreview } from '@/calendar/sync/conflict';
 import type { ExternalEventDraft, ImportPreviewRow } from '@/calendar/sync/types';
 import { loadCalendarSyncState, saveCalendarSyncState } from '@/calendar/store/sync-storage';
@@ -43,9 +51,20 @@ export default function CalendarSyncScreen() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [lastSync, setLastSync] = useState<string | null>(null);
+  const [deviceCals, setDeviceCals] = useState<DeviceCalendarInfo[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [deviceReady, setDeviceReady] = useState(false);
+  const googleReady = isGoogleOAuthConfigured();
+  const googleCfg = getGoogleOAuthConfig();
 
   useEffect(() => {
-    void loadCalendarSyncState().then((s) => setLastSync(s.lastImportAt ?? null));
+    void loadCalendarSyncState().then((s) => {
+      setLastSync(s.lastImportAt ?? null);
+      const device = s.connections.find((c) => c.provider === 'apple' && c.status === 'connected');
+      if (device?.selectedCalendarIds?.length) {
+        setSelectedIds(device.selectedCalendarIds);
+      }
+    });
   }, []);
 
   const goPreview = useCallback(
@@ -140,6 +159,80 @@ export default function CalendarSyncScreen() {
     }
   };
 
+  const onConnectDevice = async () => {
+    setBusy(true);
+    setNote(null);
+    try {
+      if (!isDeviceCalendarSupported()) {
+        setNote(t('sync.deviceWebOnly'));
+        return;
+      }
+      const perm = await requestDeviceCalendarPermission();
+      if (perm.unsupported) {
+        setNote(t('sync.deviceWebOnly'));
+        return;
+      }
+      if (!perm.granted) {
+        setNote(t('sync.deviceDenied'));
+        return;
+      }
+      const list = await listDeviceCalendars();
+      setDeviceCals(list);
+      setDeviceReady(true);
+      if (!selectedIds.length && list[0]) {
+        setSelectedIds([list[0].id]);
+      }
+      setNote(list.length ? t('sync.deviceReady', { count: list.length }) : t('sync.deviceEmpty'));
+    } catch {
+      setNote(t('sync.deviceFail'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleCal = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  const onImportDevice = async () => {
+    if (!selectedIds.length) {
+      setNote(t('sync.devicePickOne'));
+      return;
+    }
+    setBusy(true);
+    setNote(null);
+    try {
+      const labels: Record<string, string> = {};
+      for (const c of deviceCals) labels[c.id] = c.title;
+      const drafts = await readDeviceEvents({
+        calendarIds: selectedIds,
+        calendarLabels: labels,
+      });
+      const state = await loadCalendarSyncState();
+      await saveCalendarSyncState({
+        ...state,
+        connections: [
+          ...state.connections.filter((c) => c.id !== 'device_calendar'),
+          {
+            id: 'device_calendar',
+            provider: 'apple',
+            label: t('sync.deviceTitle'),
+            selectedCalendarIds: selectedIds,
+            status: 'connected',
+            lastSyncAt: new Date().toISOString(),
+          },
+        ],
+      });
+      goPreview(drafts, t('sync.deviceTitle'));
+    } catch {
+      setNote(t('sync.deviceFail'));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <PatternBackdrop>
       <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
@@ -193,36 +286,103 @@ export default function CalendarSyncScreen() {
                 disabled={busy || !url.trim()}
                 onPress={() => void onFetchUrl()}
               />
-              {note ? (
-                <ThemedText typo="caption" color="tertiary">
-                  {note}
-                </ThemedText>
-              ) : null}
             </View>
           </Card>
 
           <Card>
             <View style={{ gap: theme.spacing.sm }}>
-              <ThemedText typo="title">{t('sync.laterTitle')}</ThemedText>
+              <ThemedText typo="title">{t('sync.deviceTitle')}</ThemedText>
               <ThemedText typo="caption" color="secondary">
-                {t('sync.laterBody')}
+                {t('sync.deviceBody')}
               </ThemedText>
-              <Pressable
-                disabled
-                style={{
-                  opacity: 0.45,
-                  paddingVertical: theme.spacing.sm,
-                }}
-              >
-                <ThemedText typo="label" color="tertiary">
-                  {t('sync.googleLater')}
+              {!isDeviceCalendarSupported() ? (
+                <ThemedText typo="caption" color="tertiary">
+                  {t('sync.deviceWebOnly')}
                 </ThemedText>
-              </Pressable>
-              <Pressable disabled style={{ opacity: 0.45, paddingVertical: theme.spacing.sm }}>
-                <ThemedText typo="label" color="tertiary">
-                  {t('sync.appleLater')}
-                </ThemedText>
-              </Pressable>
+              ) : (
+                <>
+                  <Button
+                    label={busy ? t('sync.working') : t('sync.deviceConnect')}
+                    accessibilityLabel={t('sync.deviceConnect')}
+                    disabled={busy}
+                    onPress={() => void onConnectDevice()}
+                  />
+                  {deviceReady
+                    ? deviceCals.map((c) => {
+                        const on = selectedIds.includes(c.id);
+                        return (
+                          <Pressable
+                            key={c.id}
+                            onPress={() => toggleCal(c.id)}
+                            accessibilityRole="checkbox"
+                            accessibilityState={{ checked: on }}
+                            style={{
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                              gap: 10,
+                              paddingVertical: 10,
+                              paddingHorizontal: 12,
+                              borderRadius: theme.radii.md,
+                              backgroundColor: on
+                                ? theme.colors.primarySoft
+                                : theme.colors.surfaceMuted,
+                              borderWidth: 1,
+                              borderColor: on ? theme.colors.primary : theme.colors.border,
+                            }}
+                          >
+                            <View
+                              style={{
+                                width: 12,
+                                height: 12,
+                                borderRadius: 6,
+                                backgroundColor: c.color || theme.colors.sage,
+                              }}
+                            />
+                            <View style={{ flex: 1, gap: 2 }}>
+                              <ThemedText typo="label">{c.title}</ThemedText>
+                              {c.sourceName ? (
+                                <ThemedText typo="caption" color="tertiary">
+                                  {c.sourceName}
+                                </ThemedText>
+                              ) : null}
+                            </View>
+                            <ThemedText typo="caption" color="secondary">
+                              {on ? t('sync.deviceSelected') : t('sync.deviceSelect')}
+                            </ThemedText>
+                          </Pressable>
+                        );
+                      })
+                    : null}
+                  {deviceReady ? (
+                    <Button
+                      label={busy ? t('sync.working') : t('sync.deviceImport')}
+                      variant="secondary"
+                      disabled={busy || !selectedIds.length}
+                      onPress={() => void onImportDevice()}
+                    />
+                  ) : null}
+                  <ThemedText typo="caption" color="tertiary">
+                    {t('sync.deviceReadOnly')}
+                  </ThemedText>
+                </>
+              )}
+            </View>
+          </Card>
+
+          <Card>
+            <View style={{ gap: theme.spacing.sm }}>
+              <ThemedText typo="title">{t('sync.googleTitle')}</ThemedText>
+              <ThemedText typo="caption" color="secondary">
+                {t('sync.googleBody')}
+              </ThemedText>
+              <ThemedText typo="caption" color="tertiary">
+                {googleReady
+                  ? t('sync.googleConfigured')
+                  : t('sync.googleNeedsClient', {
+                      hint: googleCfg.scopes[0].split('/').pop() ?? 'readonly',
+                    })}
+              </ThemedText>
+              <Button label={t('sync.googleConnect')} variant="ghost" disabled />
             </View>
           </Card>
 
@@ -235,6 +395,11 @@ export default function CalendarSyncScreen() {
               {lastSync ? (
                 <ThemedText typo="caption" color="tertiary">
                   {t('sync.lastImport', { at: lastSync.slice(0, 16).replace('T', ' ') })}
+                </ThemedText>
+              ) : null}
+              {note ? (
+                <ThemedText typo="caption" color="tertiary">
+                  {note}
                 </ThemedText>
               ) : null}
             </View>

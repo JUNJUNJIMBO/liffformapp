@@ -45,7 +45,7 @@ export function CharacterRoom({
 }: Props) {
   const { theme } = useTheme();
   const { t } = useI18n();
-  const { placed } = useRoomDecor();
+  const { placed, wall } = useRoomDecor();
 
   return (
     <View
@@ -64,7 +64,7 @@ export function CharacterRoom({
             right: 0,
             bottom: 0,
             left: 0,
-            backgroundColor: 'rgba(244,241,234,0.08)',
+            backgroundColor: wall.tint,
           }}
         />
         <RoomFurnitureLayer placed={placed} />

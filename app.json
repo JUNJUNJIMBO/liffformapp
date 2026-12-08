@@ -21,7 +21,9 @@
         "CFBundleDisplayName": "Mii-ne",
         "NSPhotoLibraryUsageDescription": "Mii-ne であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
         "NSCameraUsageDescription": "Mii-ne でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
-        "NSMotionUsageDescription": "Mii-ne の歩数ミッションのために、モーションとフィットネスデータへのアクセスが必要です。"
+        "NSMotionUsageDescription": "Mii-ne の歩数ミッションのために、モーションとフィットネスデータへのアクセスが必要です。",
+        "NSCalendarsUsageDescription": "Mii-ne のカレンダーに予定を取り込むため、端末カレンダーの読み取りが必要です。書き込みはしません。",
+        "NSCalendarsFullAccessUsageDescription": "Mii-ne のカレンダーに予定を取り込むため、端末カレンダーの読み取りが必要です。書き込みはしません。"
       }
     },
     "android": {
@@ -36,7 +38,8 @@
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.CAMERA",
         "android.permission.ACTIVITY_RECOGNITION",
-        "android.permission.POST_NOTIFICATIONS"
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_CALENDAR"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -82,7 +85,13 @@
           }
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Mii-ne のカレンダーに予定を取り込むため、端末カレンダーの読み取りが必要です。書き込みはしません。"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

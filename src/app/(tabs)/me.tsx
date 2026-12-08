@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
@@ -14,11 +15,13 @@ import { ThemedText } from '@/components/ui/ThemedText';
 import { useOnboarding } from '@/context/OnboardingContext';
 import { useTheme } from '@/design/ThemeProvider';
 import { useI18n } from '@/i18n';
+import { scheduleCharacterTipNotification } from '@/lib/local-notifications';
 
 export default function MeScreen() {
   const { theme, themeId, setThemeId, themes } = useTheme();
   const { t, locale, toggleLocale } = useI18n();
   const { reset } = useOnboarding();
+  const [tipNote, setTipNote] = useState<string | null>(null);
 
   return (
     <PatternBackdrop>
@@ -109,6 +112,33 @@ export default function MeScreen() {
                 variant="secondary"
                 onPress={() => router.push('/shopping')}
               />
+            </View>
+          </Card>
+
+          <Card>
+            <View style={{ gap: theme.spacing.sm }}>
+              <ThemedText typo="title">{t('tips.notifyTitle')}</ThemedText>
+              <ThemedText typo="caption" color="secondary">
+                {t('tips.notifyBody')}
+              </ThemedText>
+              <Button
+                label={t('tips.notifyEnable')}
+                variant="secondary"
+                onPress={() => {
+                  if (Platform.OS === 'web') {
+                    setTipNote(t('tips.notifyWeb'));
+                    return;
+                  }
+                  void scheduleCharacterTipNotification(t('tips.notifyScheduled'), 12).then((ok) => {
+                    setTipNote(ok ? t('tips.notifyScheduled') : t('tips.notifyDenied'));
+                  });
+                }}
+              />
+              {tipNote ? (
+                <ThemedText typo="caption" color="tertiary">
+                  {tipNote}
+                </ThemedText>
+              ) : null}
             </View>
           </Card>
 
