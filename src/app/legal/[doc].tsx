@@ -29,7 +29,7 @@ export default function LegalDocScreen() {
           showsVerticalScrollIndicator={false}
         >
           <ThemedText typo="brand" color="secondary">
-            LITTLE ORBIT
+            {t('app.name')}
           </ThemedText>
           <ThemedText typo="greeting">{title}</ThemedText>
           <ThemedText typo="caption" color="tertiary">

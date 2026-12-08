@@ -1,10 +1,10 @@
 /** In-app mirror of store draft — keep in sync with /cursor/stores/self/docs/privacy-policy.md */
-export const PRIVACY_POLICY_JA = `LITTLE ORBIT プライバシーポリシー（ドラフト）
+export const PRIVACY_POLICY_JA = `Mii-ne プライバシーポリシー（ドラフト）
 
 最終更新: 2026-12-08
 
 1. 基本方針
-LITTLE ORBIT（本アプリ）は、生活の記録とキャラクターのある小さな部屋を、できるだけ端末の中で完結させることを目指しています。
+Mii-ne（本アプリ）は、生活の記録とキャラクターのある小さな部屋を、できるだけ端末の中で完結させることを目指しています。
 ・アカウント登録は現時点で必須ではありません。
 ・データは原則として端末内（ローカル）に保存されます。
 ・追跡広告や、ユーザーを横断して追跡する仕組みは現時点で使いません。

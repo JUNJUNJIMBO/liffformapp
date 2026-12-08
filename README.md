@@ -1,10 +1,10 @@
-# LITTLE ORBIT
+# Mii-ne（ミーネ）
 
-自分の生活が、ベージュの部屋にいる相棒を静かに育てていく —— Expo / React Native のパーソナルライフスタイルアプリです。
+**Me + いいね** —— 自分がいいねした記録や日常が、ベージュの部屋に静かに集まっていくパーソナルライフスタイルアプリ（Expo / React Native）。
 
-> Your days quietly shape a small world. Local-first companion app (Expo / React Native).
+> Me + likes, gathered calmly. Local-first companion app (Expo / React Native).
 
-表示名: **LITTLE ORBIT** · パッケージ: `app.liffform.personal`
+表示名: **Mii-ne** · パッケージ: `app.liffform.personal`（識別子は互換のため維持）
 
 ## セットアップ
 
@@ -23,7 +23,7 @@ npx expo run:ios    # または run:android
 
 ## コンセプト
 
-派手な育成ゲームではなく、歩数・ToDo・気分・カレンダーが、デザイナーズトイの佇まいのキャラと日当たりの部屋につながる体験です。データは当面端末内中心。アカウントは必須ではありません。
+派手な育成ゲームではなく、歩数・ToDo・気分・カレンダーなど「いいね」した日々が、デザイナーズトイの佇まいのキャラと日当たりの部屋につながる体験です。データは当面端末内中心。アカウントは必須ではありません。
 
 ## タブ
 

@@ -1,6 +1,6 @@
 export const ja = {
-  'app.name': 'LITTLE ORBIT',
-  'app.tagline': '自分の生活が、自分だけの小さな世界を育てていく。',
+  'app.name': 'Mii-ne',
+  'app.tagline': 'Me と いいねが集まる場所。',
 
   'nav.home': 'Home',
   'nav.library': 'Library',
@@ -204,8 +204,8 @@ export const ja = {
   'me.language': '言語',
   'me.theme': 'テーマ',
 
-  'onboarding.conceptTitle': '自分の生活が、小さな世界を育てる',
-  'onboarding.conceptBody': '歩数や ToDo、気分の記録が、ベージュの部屋にいる相棒の一日につながります。派手さより、静かな継続を大切にしています。',
+  'onboarding.conceptTitle': 'Me と いいねが、静かに集まる',
+  'onboarding.conceptBody': 'Mii-ne（ミーネ）は Me と いいね——自分がいいねした記録や日常が、ベージュの部屋の相棒につながっていくアプリです。派手さより、続けやすいリズムを大切にしています。',
   'onboarding.createTitle': 'まずは相棒をつくる',
   'onboarding.createBody': '写真やイラストから、デザイナーズトイの佇まいのキャラをつくれます。ベージュのフーディとヘッドホンが初期の装いです。',
   'onboarding.createHint': 'あとから着せ替えや部屋の模様替えもできます。',
@@ -240,7 +240,7 @@ export const ja = {
   'backup.confirmCancel': 'やめる',
   'backup.confirmOverwrite': '読み込む',
   'backup.importOk': '{count} 件を読み込みました。反映のため画面を更新します。',
-  'backup.importInvalid': 'LITTLE ORBIT のバックアップ形式ではありません。',
+  'backup.importInvalid': 'Mii-ne のバックアップ形式ではありません。',
   'backup.importFail': '読み込みを完了できませんでした。もう一度お試しください。',
 
   'a11y.character': '部屋のキャラクター',

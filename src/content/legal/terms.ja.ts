@@ -1,10 +1,10 @@
 /** In-app mirror of store draft — keep in sync with /cursor/stores/self/docs/terms-of-use.md */
-export const TERMS_OF_USE_JA = `LITTLE ORBIT 利用規約（ドラフト）
+export const TERMS_OF_USE_JA = `Mii-ne 利用規約（ドラフト）
 
 最終更新: 2026-12-08
 
 1. 適用
-本規約は LITTLE ORBIT（本アプリ）の利用条件です。ダウンロードまたは利用により同意したものとみなします。
+本規約は Mii-ne（本アプリ）の利用条件です。ダウンロードまたは利用により同意したものとみなします。
 
 2. サービス内容
 生活の記録とキャラクターのある部屋を通じて、日々のリズムを整える個人向けアプリです。

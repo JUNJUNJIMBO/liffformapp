@@ -47,7 +47,7 @@ export async function scheduleCharacterTipNotification(body: string, delaySecond
   await Notifications.cancelAllScheduledNotificationsAsync();
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'LITTLE ORBIT',
+      title: 'Mii-ne',
       body,
       data: { kind: 'character-tip' },
     },

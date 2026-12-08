@@ -46,7 +46,7 @@ export default function OnboardingScreen() {
         >
           <View style={{ gap: theme.spacing.md, flex: 1 }}>
             <ThemedText typo="brand" color="secondary">
-              LITTLE ORBIT
+              {t('app.name')}
             </ThemedText>
 
             {step === 0 ? (

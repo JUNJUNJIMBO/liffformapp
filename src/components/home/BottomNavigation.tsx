@@ -16,7 +16,7 @@ const ICONS: Record<string, typeof Home> = {
   me: UserRound,
 };
 
-/** Pill bottom nav matching LITTLE ORBIT mock. */
+/** Pill bottom nav matching Mii-ne home mock. */
 export function BottomNavigation({ state, descriptors, navigateToTab }: Props) {
   const { theme } = useTheme();
 

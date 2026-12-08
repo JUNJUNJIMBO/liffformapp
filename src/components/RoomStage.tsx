@@ -16,7 +16,7 @@ type Props = {
   onPressCharacter?: () => void;
 };
 
-/** Legacy room stage — prefer CharacterRoom for LITTLE ORBIT home. */
+/** Legacy room stage — prefer CharacterRoom for Mii-ne home. */
 export function RoomStage({
   character,
   vitalityBand = 'calm',

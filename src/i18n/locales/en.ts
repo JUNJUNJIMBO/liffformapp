@@ -1,8 +1,8 @@
 import type { Messages } from '@/i18n/locales/ja';
 
 export const en: Messages = {
-  'app.name': 'LITTLE ORBIT',
-  'app.tagline': 'Your life grows a little world of your own.',
+  'app.name': 'Mii-ne',
+  'app.tagline': 'Where your Me and likes gather.',
 
   'nav.home': 'Home',
   'nav.library': 'Library',
@@ -206,8 +206,8 @@ export const en: Messages = {
   'me.language': 'Language',
   'me.theme': 'Theme',
 
-  'onboarding.conceptTitle': 'Your days shape a small world',
-  'onboarding.conceptBody': 'Steps, to-dos, and mood quietly feed the companion in a beige room. Soft continuity over noise.',
+  'onboarding.conceptTitle': 'Where Me and likes gather',
+  'onboarding.conceptBody': 'Mii-ne blends Me and “いいね” (likes): the things you care about settle into a calm beige room with a quiet companion. Soft continuity over noise.',
   'onboarding.createTitle': 'Make your companion',
   'onboarding.createBody': 'Turn a photo or illustration into a designer-toy figure. Beige hoodie and headphones are the starter look.',
   'onboarding.createHint': 'You can change outfits and the room later.',
@@ -242,7 +242,7 @@ export const en: Messages = {
   'backup.confirmCancel': 'Cancel',
   'backup.confirmOverwrite': 'Import',
   'backup.importOk': 'Imported {count} keys. Refreshing so changes apply.',
-  'backup.importInvalid': 'This isn’t a LITTLE ORBIT backup file.',
+  'backup.importInvalid': 'This isn’t a Mii-ne backup file.',
   'backup.importFail': 'Couldn’t finish import. Please try again.',
 
   'a11y.character': 'Room character',

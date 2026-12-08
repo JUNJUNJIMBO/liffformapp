@@ -5,7 +5,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
-/** All known LITTLE ORBIT / liffform AsyncStorage keys (local-only). */
+/** All known Mii-ne / liffform AsyncStorage keys (local-only). */
 export const BACKUP_STORAGE_KEYS = [
   // character / wardrobe unlocks
   'liffform.character.v1',
@@ -43,7 +43,7 @@ export const BACKUP_STORAGE_KEYS = [
 export type BackupEnvelope = {
   schema: 'little-orbit.backup';
   version: 1;
-  app: 'LITTLE ORBIT';
+  app: 'Mii-ne';
   exportedAt: string;
   platform: string;
   entries: Record<string, unknown>;
@@ -81,7 +81,7 @@ export async function buildBackupEnvelope(): Promise<BackupEnvelope> {
   return {
     schema: 'little-orbit.backup',
     version: 1,
-    app: 'LITTLE ORBIT',
+    app: 'Mii-ne',
     exportedAt: new Date().toISOString(),
     platform: Platform.OS,
     entries,
@@ -131,7 +131,7 @@ export async function exportBackupFile(): Promise<ExportResult> {
     if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(uri, {
         mimeType: 'application/json',
-        dialogTitle: 'LITTLE ORBIT',
+        dialogTitle: 'Mii-ne',
         UTI: 'public.json',
       });
       return { ok: true, mode: 'share', keyCount };

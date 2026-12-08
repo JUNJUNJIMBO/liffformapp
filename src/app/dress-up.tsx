@@ -64,7 +64,7 @@ export default function DressUpScreen() {
         >
           <View style={{ gap: 4 }}>
             <ThemedText typo="brand" color="secondary">
-              LITTLE ORBIT
+              {t('app.name')}
             </ThemedText>
             <ThemedText typo="subtitle" color="secondary">
               {t('dressup.subtitle')}

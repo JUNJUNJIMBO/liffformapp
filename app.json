@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "LITTLE ORBIT",
+    "name": "Mii-ne",
     "slug": "liffformapp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,10 +18,10 @@
       "bundleIdentifier": "app.liffform.personal",
       "buildNumber": "1",
       "infoPlist": {
-        "CFBundleDisplayName": "LITTLE ORBIT",
-        "NSPhotoLibraryUsageDescription": "LITTLE ORBIT であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
-        "NSCameraUsageDescription": "LITTLE ORBIT でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
-        "NSMotionUsageDescription": "LITTLE ORBIT の歩数ミッションのために、モーションとフィットネスデータへのアクセスが必要です。"
+        "CFBundleDisplayName": "Mii-ne",
+        "NSPhotoLibraryUsageDescription": "Mii-ne であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
+        "NSCameraUsageDescription": "Mii-ne でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
+        "NSMotionUsageDescription": "Mii-ne の歩数ミッションのために、モーションとフィットネスデータへのアクセスが必要です。"
       }
     },
     "android": {
@@ -60,8 +60,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "LITTLE ORBIT であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
-          "cameraPermission": "LITTLE ORBIT でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
+          "photosPermission": "Mii-ne であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
+          "cameraPermission": "Mii-ne でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
           "microphonePermission": false
         }
       ],
@@ -73,7 +73,7 @@
             "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
             "NSExtensionActivationSupportsText": true
           },
-          "iosShareExtensionName": "LITTLE ORBIT Share",
+          "iosShareExtensionName": "Mii-ne Share",
           "androidIntentFilters": [
             "text/*"
           ],

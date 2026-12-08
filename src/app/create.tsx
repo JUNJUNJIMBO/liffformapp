@@ -21,7 +21,7 @@ import { useI18n } from '@/i18n';
 import { generateCharacterFromImage, hasAiGenerationConfigured } from '@/lib/stylize';
 import type { CharacterProfile } from '@/types/character';
 
-/** LITTLE ORBIT continuity: beige hoodie + headphones from day one. */
+/** Mii-ne continuity: beige hoodie + headphones from day one. */
 const DEFAULT_OUTFIT_ID = 'outfit-hoodie';
 const DEFAULT_ACCESSORY_ID = 'acc-headphones';
 
@@ -116,7 +116,7 @@ export default function CreateScreen() {
         >
           <View style={{ gap: 4 }}>
             <ThemedText typo="brand" color="secondary">
-              LITTLE ORBIT
+              {t('app.name')}
             </ThemedText>
             <ThemedText typo="subtitle" color="secondary">
               {aiReady ? t('create.leadAi') : t('create.leadPlaceholder')}
