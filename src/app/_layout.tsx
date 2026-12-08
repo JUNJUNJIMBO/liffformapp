@@ -7,11 +7,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CharacterProvider } from '@/context/CharacterContext';
 import { DiaryProvider } from '@/context/DiaryContext';
+import { LoyaltyProvider } from '@/context/LoyaltyContext';
 import { ProgressProvider } from '@/context/ProgressContext';
 import { RecurringProvider } from '@/context/RecurringContext';
 import { RoomDecorProvider } from '@/context/RoomDecorContext';
 import { SavesProvider } from '@/context/SavesContext';
 import { StreakProvider } from '@/context/StreakContext';
+import { SubscriptionProvider } from '@/context/SubscriptionContext';
 import { VaultProvider } from '@/context/VaultContext';
 import { VitalityProvider } from '@/context/VitalityContext';
 import { ThemeProvider, useTheme } from '@/design/ThemeProvider';
@@ -93,7 +95,11 @@ export default function RootLayout() {
                           <RoomDecorProvider>
                             <VaultProvider>
                               <RecurringProvider>
-                                <RootNavigation />
+                                <SubscriptionProvider>
+                                  <LoyaltyProvider>
+                                    <RootNavigation />
+                                  </LoyaltyProvider>
+                                </SubscriptionProvider>
                               </RecurringProvider>
                             </VaultProvider>
                           </RoomDecorProvider>

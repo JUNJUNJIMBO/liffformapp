@@ -1,7 +1,9 @@
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { LoyaltyCardsSection } from '@/components/plans/LoyaltyCardsSection';
 import { RecurringSection } from '@/components/plans/RecurringSection';
+import { SubscriptionsSection } from '@/components/plans/SubscriptionsSection';
 import { VaultNotesSection } from '@/components/plans/VaultNotesSection';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { ThemedText } from '@/components/ui/ThemedText';
@@ -32,6 +34,8 @@ export default function PlansScreen() {
 
           <VaultNotesSection />
           <RecurringSection />
+          <SubscriptionsSection />
+          <LoyaltyCardsSection />
         </ScrollView>
       </SafeAreaView>
     </PatternBackdrop>

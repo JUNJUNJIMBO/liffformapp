@@ -10,6 +10,7 @@ import { TodoCard } from '@/components/home/TodoCard';
 import { PatternBackdrop } from '@/components/ui/PatternBackdrop';
 import { useDiary } from '@/context/DiaryContext';
 import { useStreak } from '@/context/StreakContext';
+import { useSubscriptions } from '@/context/SubscriptionContext';
 import { useVitality } from '@/context/VitalityContext';
 import {
   DUMMY_MISSIONS_DONE,
@@ -40,6 +41,7 @@ export default function HomeScreen() {
   const { loginStreak, todoStreak } = useStreak();
   const { vitality } = useVitality();
   const { todayEntry } = useDiary();
+  const { dueTomorrow, dueToday } = useSubscriptions();
   const [todos, setTodos] = useState<HomeTodo[]>(DUMMY_TODOS);
   const [mood, setMood] = useState<HomeMood>('great');
   const [tappedUntil, setTappedUntil] = useState(0);
@@ -57,8 +59,20 @@ export default function HomeScreen() {
         todayMood: todayEntry?.mood ?? (mood === 'okay' ? 'ok' : mood),
         lowActivity: DUMMY_STEPS < DUMMY_STEP_GOAL * 0.5 || vitality.lowActivity,
         unfinishedTodos: unfinished,
+        subscriptionDueTomorrow: dueTomorrow[0]?.name ?? null,
+        subscriptionDueToday: dueToday[0]?.name ?? null,
       }),
-    [loginStreak, mood, todayEntry?.mood, todoStreak, unfinished, vitality.band, vitality.lowActivity],
+    [
+      dueToday,
+      dueTomorrow,
+      loginStreak,
+      mood,
+      todayEntry?.mood,
+      todoStreak,
+      unfinished,
+      vitality.band,
+      vitality.lowActivity,
+    ],
   );
 
   useEffect(() => {

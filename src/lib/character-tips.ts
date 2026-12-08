@@ -15,6 +15,10 @@ type TipInput = {
   todayMood?: MoodId | null;
   lowActivity: boolean;
   unfinishedTodos: number;
+  /** Subscription due tomorrow (day-before tip). */
+  subscriptionDueTomorrow?: string | null;
+  /** Subscription due today. */
+  subscriptionDueToday?: string | null;
 };
 
 /** Lightweight in-app tips as a stepping stone toward push notifications. */
@@ -86,5 +90,19 @@ export function buildCharacterTips(input: TipInput): CharacterTip[] {
     });
   }
 
-  return tips.slice(0, 4);
+  if (input.subscriptionDueTomorrow) {
+    tips.unshift({
+      id: 'sub-tomorrow',
+      key: 'tips.subTomorrow',
+      vars: { name: input.subscriptionDueTomorrow },
+    });
+  } else if (input.subscriptionDueToday) {
+    tips.unshift({
+      id: 'sub-today',
+      key: 'tips.subToday',
+      vars: { name: input.subscriptionDueToday },
+    });
+  }
+
+  return tips.slice(0, 5);
 }
