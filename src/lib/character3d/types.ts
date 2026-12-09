@@ -1,6 +1,7 @@
 import type { CharacterPalette } from '@/types/character';
+import type { VitalityBand } from '@/types/vitality';
 
-/** Colors applied to the procedural 3D toy rig. */
+/** Colors + wardrobe ids applied to the procedural 3D toy rig. */
 export type Character3DColors = {
   skin: string;
   hair: string;
@@ -13,7 +14,11 @@ export type Character3DColors = {
   accessory?: string;
   accessoryAccent?: string;
   accessoryId?: string | null;
+  outfitId?: string | null;
 };
+
+/** Calm facial moods — not emoji faces. */
+export type Character3DExpression = 'idle' | 'happy' | 'sleepy' | 'react';
 
 export type Character3DBehavior = 'patrol' | 'idle' | 'look' | 'react' | 'calm';
 
@@ -37,4 +42,18 @@ export const DEFAULT_3D_COLORS: Character3DColors = {
   accessoryId: 'acc-headphones',
   accessory: '#F4F1EA',
   accessoryAccent: '#5C615C',
+  outfitId: 'outfit-hoodie',
 };
+
+/** Map vitality + behavior into a calm expression. */
+export function resolveCharacter3DExpression(
+  behavior: Character3DBehavior,
+  vitalityBand: VitalityBand = 'calm',
+  celebrating = false,
+): Character3DExpression {
+  if (behavior === 'react') return 'react';
+  if (vitalityBand === 'tired') return 'sleepy';
+  if (celebrating || vitalityBand === 'joyful') return 'happy';
+  if (vitalityBand === 'bright' && (behavior === 'idle' || behavior === 'look')) return 'happy';
+  return 'idle';
+}

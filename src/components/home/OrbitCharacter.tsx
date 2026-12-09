@@ -12,11 +12,12 @@ import Animated, {
 import { CharacterGLCanvas } from '@/components/character3d/CharacterGLCanvas';
 import { IdleCharacter } from '@/components/IdleCharacter';
 import { useCharacterContext } from '@/context/CharacterContext';
+import { useVitality } from '@/context/VitalityContext';
 import { useReduceMotion } from '@/hooks/useReduceMotion';
 import { useI18n } from '@/i18n';
 import { resolveCharacter3DColors } from '@/lib/character3d/resolveColors';
 import type { Character3DBehavior } from '@/lib/character3d/types';
-import { DEFAULT_TOY_PALETTE } from '@/lib/character3d/types';
+import { DEFAULT_TOY_PALETTE, resolveCharacter3DExpression } from '@/lib/character3d/types';
 import type { CharacterProfile } from '@/types/character';
 
 type Props = {
@@ -47,6 +48,7 @@ export function OrbitCharacter({ size = 188, patrolRange = 100, onPress }: Props
   const { t } = useI18n();
   const reduceMotion = useReduceMotion();
   const { character } = useCharacterContext();
+  const { vitality } = useVitality();
   const colors = useMemo(() => resolveCharacter3DColors(character), [character]);
 
   const [x, setX] = useState(0);
@@ -54,6 +56,15 @@ export function OrbitCharacter({ size = 188, patrolRange = 100, onPress }: Props
   const [behavior, setBehavior] = useState<Character3DBehavior>(reduceMotion ? 'calm' : 'patrol');
   const [tapPulse, setTapPulse] = useState(0);
   const [glFailed, setGlFailed] = useState(false);
+  const expression = useMemo(
+    () =>
+      resolveCharacter3DExpression(
+        reduceMotion ? 'calm' : behavior,
+        vitality.band,
+        vitality.celebrating,
+      ),
+    [behavior, reduceMotion, vitality.band, vitality.celebrating],
+  );
   const tapBounce = useSharedValue(0);
 
   const behaviorRef = useRef<Character3DBehavior>('patrol');
@@ -226,6 +237,7 @@ export function OrbitCharacter({ size = 188, patrolRange = 100, onPress }: Props
               size={size}
               facing={facing > 0 ? 'right' : 'left'}
               pose={poseFor2d}
+              vitalityBand={vitality.band}
             />
           </View>
         ) : (
@@ -235,6 +247,7 @@ export function OrbitCharacter({ size = 188, patrolRange = 100, onPress }: Props
               height={canvasH}
               colors={colors}
               behavior={behavior}
+              expression={expression}
               x={x}
               facing={facing}
               reduceMotion={reduceMotion}

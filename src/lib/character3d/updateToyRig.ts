@@ -1,5 +1,5 @@
 import type { ToyRig } from '@/lib/character3d/buildToyRig';
-import type { Character3DBehavior } from '@/lib/character3d/types';
+import type { Character3DBehavior, Character3DExpression } from '@/lib/character3d/types';
 
 export type ToyAnimInput = {
   /** Seconds since mount. */
@@ -12,11 +12,14 @@ export type ToyAnimInput = {
   reduceMotion: boolean;
   /** 0..1 tap bounce amount. */
   tapPulse: number;
+  /** Calm facial mood from vitality / behavior. */
+  expression?: Character3DExpression;
 };
 
 /** Drive skeletal-style limb motion for walk / idle / look / react / calm. */
 export function updateToyRig(rig: ToyRig, input: ToyAnimInput) {
   const { time, behavior, x, facing, reduceMotion, tapPulse } = input;
+  const expression = input.expression ?? 'idle';
 
   rig.root.position.x = x;
   // Mostly face the 3/4 camera, with a soft lean into the walk direction.
@@ -24,12 +27,16 @@ export function updateToyRig(rig: ToyRig, input: ToyAnimInput) {
 
   const breath = Math.sin(time * 1.4) * 0.018;
   const blinkPhase = time % 3.4;
-  const blink = blinkPhase > 3.15 && blinkPhase < 3.28 ? 0.12 : 1;
+  const blinking = blinkPhase > 3.15 && blinkPhase < 3.28;
+  const blink = blinking ? 0.12 : 1;
 
-  rig.leftEyeWhite.scale.y = 1.15 * blink;
-  rig.rightEyeWhite.scale.y = 1.15 * blink;
-  rig.leftIris.scale.setScalar(blink < 0.5 ? 0.2 : 1);
-  rig.rightIris.scale.setScalar(blink < 0.5 ? 0.2 : 1);
+  applyFace(rig, {
+    expression,
+    blink,
+    reduceMotion: reduceMotion || behavior === 'calm',
+    time,
+    tapPulse,
+  });
 
   if (reduceMotion || behavior === 'calm') {
     rig.torso.scale.set(1 + breath * 0.35, 1 + breath, 1 + breath * 0.35);
@@ -84,7 +91,12 @@ export function updateToyRig(rig: ToyRig, input: ToyAnimInput) {
   // idle
   softIdleLimbs(rig, breath);
   rig.head.rotation.y = Math.sin(time * 0.55) * 0.12;
-  rig.head.rotation.x = Math.sin(time * 0.4) * 0.05;
+  // Sleepy: soft head droop instead of lively nod.
+  if (expression === 'sleepy') {
+    rig.head.rotation.x = 0.12 + Math.sin(time * 0.35) * 0.04;
+  } else {
+    rig.head.rotation.x = Math.sin(time * 0.4) * 0.05;
+  }
   rig.pivot.position.y = breath * 0.35;
 }
 
@@ -96,4 +108,75 @@ function softIdleLimbs(rig: ToyRig, breath: number) {
   rig.rightArm.rotation.set(0.15 + breath * 0.5, 0, -0.18);
   rig.leftLeg.rotation.set(0.06, 0, 0.02);
   rig.rightLeg.rotation.set(-0.04, 0, -0.02);
+}
+
+type FaceInput = {
+  expression: Character3DExpression;
+  blink: number;
+  reduceMotion: boolean;
+  time: number;
+  tapPulse: number;
+};
+
+/** Soft brows / mouth / eye aperture — adult calm, not emoji. */
+function applyFace(rig: ToyRig, input: FaceInput) {
+  const { expression, blink, reduceMotion, time, tapPulse } = input;
+
+  // Base eye aperture by mood (sleepy stays half-lidded even when not blinking).
+  let eyeOpen = 1.15;
+  if (expression === 'sleepy') eyeOpen = 0.55;
+  else if (expression === 'happy' || expression === 'react') eyeOpen = 1.05;
+
+  const lid = eyeOpen * blink;
+  rig.leftEyeWhite.scale.set(1, lid, 0.7);
+  rig.rightEyeWhite.scale.set(1, lid, 0.7);
+  const irisScale = blink < 0.5 ? 0.15 : expression === 'sleepy' ? 0.72 : 1;
+  rig.leftIris.scale.setScalar(irisScale);
+  rig.rightIris.scale.setScalar(irisScale);
+
+  // Mouth visibility
+  const showSmile = expression === 'happy' || expression === 'react';
+  const showSleep = expression === 'sleepy';
+  rig.mouthSmile.visible = showSmile;
+  rig.mouthSoft.visible = !showSmile && !showSleep;
+  rig.mouthSleep.visible = showSleep;
+
+  if (showSmile) {
+    const boost = expression === 'react' ? 1 + tapPulse * 0.25 : 1.08;
+    rig.mouthSmile.scale.set(boost, boost * 0.95, 1);
+  }
+
+  // Brows — quiet offsets; Reduce Motion freezes them at rest.
+  const browY = 0.1;
+  if (reduceMotion) {
+    rig.leftBrow.position.y = browY;
+    rig.rightBrow.position.y = browY;
+    rig.leftBrow.rotation.z = 0.08;
+    rig.rightBrow.rotation.z = -0.08;
+  } else if (expression === 'sleepy') {
+    rig.leftBrow.position.y = browY - 0.02;
+    rig.rightBrow.position.y = browY - 0.02;
+    rig.leftBrow.rotation.z = 0.18;
+    rig.rightBrow.rotation.z = -0.18;
+  } else if (expression === 'happy' || expression === 'react') {
+    const lift = expression === 'react' ? 0.02 + tapPulse * 0.015 : 0.015;
+    rig.leftBrow.position.y = browY + lift;
+    rig.rightBrow.position.y = browY + lift;
+    rig.leftBrow.rotation.z = -0.06;
+    rig.rightBrow.rotation.z = 0.06;
+  } else {
+    const micro = Math.sin(time * 0.5) * 0.004;
+    rig.leftBrow.position.y = browY + micro;
+    rig.rightBrow.position.y = browY + micro;
+    rig.leftBrow.rotation.z = 0.06;
+    rig.rightBrow.rotation.z = -0.06;
+  }
+
+  // Cheek blush a bit stronger when happy / react.
+  const blushOpacity =
+    expression === 'react' ? 0.72 : expression === 'happy' ? 0.62 : expression === 'sleepy' ? 0.4 : 0.55;
+  rig.materials.blush.opacity = blushOpacity;
+  const cheekScale = expression === 'react' || expression === 'happy' ? 1.08 : 1;
+  rig.cheekL.scale.setScalar(cheekScale);
+  rig.cheekR.scale.setScalar(cheekScale);
 }

@@ -10,7 +10,11 @@ import {
   disposeToyRig,
   type ToyRig,
 } from '@/lib/character3d/buildToyRig';
-import type { Character3DBehavior, Character3DColors } from '@/lib/character3d/types';
+import type {
+  Character3DBehavior,
+  Character3DColors,
+  Character3DExpression,
+} from '@/lib/character3d/types';
 import { updateToyRig } from '@/lib/character3d/updateToyRig';
 
 // Metro + three: keep a single global instance for expo-three side effects.
@@ -22,6 +26,7 @@ type Props = {
   height: number;
   colors: Character3DColors;
   behavior: Character3DBehavior;
+  expression: Character3DExpression;
   x: number;
   facing: 1 | -1;
   reduceMotion: boolean;
@@ -50,6 +55,7 @@ export function CharacterGLCanvas({
   height,
   colors,
   behavior,
+  expression,
   x,
   facing,
   reduceMotion,
@@ -58,8 +64,8 @@ export function CharacterGLCanvas({
   onError,
 }: Props) {
   const handleRef = useRef<SceneHandle | null>(null);
-  const propsRef = useRef({ colors, behavior, x, facing, reduceMotion, tapPulse });
-  propsRef.current = { colors, behavior, x, facing, reduceMotion, tapPulse };
+  const propsRef = useRef({ colors, behavior, expression, x, facing, reduceMotion, tapPulse });
+  propsRef.current = { colors, behavior, expression, x, facing, reduceMotion, tapPulse };
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
 
@@ -136,6 +142,7 @@ export function CharacterGLCanvas({
             facing: p.facing,
             reduceMotion: p.reduceMotion,
             tapPulse: p.tapPulse,
+            expression: p.expression,
           });
           // Keep camera framed on walker (preserve 3/4 offset).
           const focusX = p.x * pixelToWorld;

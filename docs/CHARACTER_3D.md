@@ -8,6 +8,33 @@
 
 Home (`OrbitCharacter`) drives a calm patrol path with walk-cycle limb motion, idle breathe, look-around, and tap react. Outfit / palette come from `CharacterContext` via `resolveCharacter3DColors`. Create / dress-up keep using `IdleCharacter` / `CharacterStage` (2D), and equipped ids still flow to Home 3D materials.
 
+## Clothing layers
+
+`buildToyRig` toggles procedural outfit meshes from `equippedOutfitId`:
+
+| Outfit id | Detail |
+| --- | --- |
+| `outfit-hoodie` | Back hood, kangaroo pocket, draw cords, long sleeves + cuffs |
+| `outfit-tee` | Soft collar ring + hem |
+| `outfit-formal` | Lapel volumes + collar |
+| `outfit-pj` | Piping ring + pocket |
+| `outfit-sport` | Side stripes + lighter shoes |
+| `outfit-star` | Jacket shell + accent badge |
+| `outfit-midnight` | Darker shell + hem, dark shoes |
+
+Accessories (`acc-headphones`, cap, glasses, scarf, watch, badge) stay head/torso/wrist toggles. Shoe sole + upper materials tint with the outfit.
+
+## Face / expression
+
+Calm adult brows + multi-shape mouth (soft / smile / sleep line). Expression is derived from vitality band + behavior via `resolveCharacter3DExpression`:
+
+- `tired` → sleepy (half lids, soft droop)
+- tap `react` → brief smile lift
+- `joyful` / celebrating / bright idle → soft happy
+- otherwise idle soft mouth
+
+Blink continues on all moods. Not an emoji face.
+
 ## Expo Go vs development build
 
 | Capability | Expo Go | Dev / production build |
@@ -21,10 +48,10 @@ Prefer **Expo Go** for day-to-day checks of the walking toy. If you later swap t
 
 ## Reduce Motion
 
-OS Reduce Motion forces `calm`: soft torso breathe + blink only (no patrol / walk / look / tap hop).
+OS Reduce Motion forces `calm`: soft torso breathe + blink only (no patrol / walk / look / tap hop). Brows freeze at rest; mouth still reflects a static sleepy aperture when vitality is tired (appearance, not motion).
 
 ## Files
 
-- `src/lib/character3d/*` — rig build, colors, animation
+- `src/lib/character3d/*` — rig build, colors, animation, expression
 - `src/components/character3d/CharacterGLCanvas.tsx` — GL scene
-- `src/components/home/OrbitCharacter.tsx` — behavior + Home integration
+- `src/components/home/OrbitCharacter.tsx` — behavior + vitality expression + Home integration

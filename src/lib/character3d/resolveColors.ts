@@ -23,6 +23,7 @@ export function resolveCharacter3DColors(character: CharacterProfile | null): Ch
     clothDeep: outfit?.accent ?? '#C9B8A6',
     ink: '#292B29',
     glow: palette.glow,
+    outfitId: outfit?.id ?? null,
     accessoryId: accessory?.id ?? null,
     accessory: accessory?.fill,
     accessoryAccent: accessory?.accent,
