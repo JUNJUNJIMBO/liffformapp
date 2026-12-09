@@ -1,0 +1,100 @@
+{
+  "expo": {
+    "name": "Mii-ne",
+    "slug": "liffformapp",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "liffform",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F4F1EA"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.liffform.personal",
+      "buildNumber": "1",
+      "infoPlist": {
+        "CFBundleDisplayName": "Mii-ne",
+        "NSPhotoLibraryUsageDescription": "Mii-ne であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
+        "NSCameraUsageDescription": "Mii-ne でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
+        "NSMotionUsageDescription": "Mii-ne の歩数ミッションのために、モーションとフィットネスデータへのアクセスが必要です。",
+        "NSCalendarsUsageDescription": "Mii-ne のカレンダーに予定を取り込むため、端末カレンダーの読み取りが必要です。書き込みはしません。",
+        "NSCalendarsFullAccessUsageDescription": "Mii-ne のカレンダーに予定を取り込むため、端末カレンダーの読み取りが必要です。書き込みはしません。"
+      }
+    },
+    "android": {
+      "package": "app.liffform.personal",
+      "adaptiveIcon": {
+        "backgroundColor": "#F4F1EA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.CAMERA",
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_CALENDAR"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-asset",
+      "expo-image",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#B9C7B0",
+          "defaultChannel": "character-tips"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Mii-ne であなたのキャラをつくるために、フォトライブラリへのアクセスが必要です。",
+          "cameraPermission": "Mii-ne でカメラ写真からキャラをつくるために、カメラへのアクセスが必要です。",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-share-intent",
+        {
+          "iosActivationRules": {
+            "NSExtensionActivationSupportsWebURLWithMaxCount": 1,
+            "NSExtensionActivationSupportsWebPageWithMaxCount": 1,
+            "NSExtensionActivationSupportsText": true
+          },
+          "iosShareExtensionName": "Mii-ne Share",
+          "androidIntentFilters": [
+            "text/*"
+          ],
+          "androidMainActivityAttributes": {
+            "android:launchMode": "singleTask"
+          }
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Mii-ne のカレンダーに予定を取り込むため、端末カレンダーの読み取りが必要です。書き込みはしません。"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
